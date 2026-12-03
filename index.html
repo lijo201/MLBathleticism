@@ -1449,11 +1449,7 @@
           <h3 class="label" id="scenario-label">Positioning scenario</h3>
 
           <!-- Scenario buttons are added by JavaScript -->
-          <div class="options" id="scenarios" role="group" aria-labelledby="scenario-label" aria-describedby="scenario-help"></div>
-
-          <p class="helper" id="scenario-help">
-            Circle distance from second base · Corner angle off straightaway center
-          </p>
+          <div class="options" id="scenarios" role="group" aria-labelledby="scenario-label"></div>
         </div>
 
         <div>
@@ -1740,6 +1736,7 @@
           </button>
           <div class="interpret-content" id="interpret-content" aria-hidden="true">
             <div class="interpret-inner">
+              <p>Circle distance from second base · Corner angle off straightaway center.</p>
               <p>The catch model compares each legal start with where the outfielder actually stood across 772,176 eligible batted balls. The run model uses the base-out state and the mix of uncaught hits at similar landing distances. wOBA is weighted on-base average, and +0.005 is five wOBA points.</p>
               <p>The closest legal spot uses the landing location after contact and gives the model’s low-end run estimate. Circle center gives the high-end estimate. The observed spot moves the player only as far as the rule requires, so it can fall outside that range.</p>
               <p>Median hang time is 4.0 seconds across all rules. A shorter median route can coexist with longer routes on deep balls. The model holds the pitch and swing fixed, so modeled home-run and strikeout changes are zero.</p>
