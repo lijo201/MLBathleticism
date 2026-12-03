@@ -315,6 +315,19 @@
       letter-spacing: 0;
     }
 
+    @supports (background-clip: text) {
+      .metric-value {
+        width: fit-content;
+        background-image: linear-gradient(180deg, #0e0d28 10%, #29269c 92%);
+        background-clip: text;
+        color: transparent;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .metric-value { color: CanvasText; }
+    }
+
     .metric-foot {
       color: #606068;
       font-size: 13px;
@@ -635,25 +648,52 @@
 
   
     /* Outfield positioning illustration */
-    .field-card { overflow: hidden; }
+    .field-card {
+      display: grid;
+      gap: 12px;
+      overflow: hidden;
+      padding: clamp(16px, 2.2cqw, 26px);
+    }
     .field-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
     .field-heading h2 { margin: 8px 0; font-size: clamp(24px, 2.6vw, 32px); }
     .field-kicker { color: #7160bd; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
     .field-description { color: #6e6e73; margin: 0; font-size: 15px; }
     .field-scenario { background: #f3f1fb; color: #5f4eb1; border-radius: 99px; padding: 9px 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
-    .field-visual { max-width: 800px; margin: 20px auto 0; }
+    .field-visual { min-width: 0; }
     .field-visual svg { display: block; width: 100%; height: auto; overflow: visible; }
     .field-visual text { font-family: Helvetica, Arial, sans-serif; }
     .base-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; fill: #799183; }
     .fielder-label { font-size: 15px; font-weight: 700; fill: #365647; }
     .field-zone { fill: #598d70; fill-opacity: .13; stroke: #438663; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
     .field-center { fill: #29754e; stroke: #fff; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-    .field-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; color: #535f59; font-size: 13px; }
+    .field-guide { min-width: 0; }
+    .field-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; color: #535f59; font-size: 13px; }
     .field-legend span { display: inline-flex; align-items: center; gap: 8px; }
-    .legend-dot { width: 9px; height: 9px; border-radius: 50%; background: #29754e; }
+    .legend-dot { width: 9px; height: 9px; margin-inline: 2.5px; border-radius: 50%; background: #29754e; }
     .legend-ring { width: 14px; height: 14px; border: 1.5px solid #438663; border-radius: 50%; background: rgba(89,141,112,.13); }
-    .field-note { max-width: 720px; margin: 17px auto 0; text-align: center; color: #777780; font-size: 13px; line-height: 1.5; }
-    @media (max-width: 600px) { .field-heading { flex-direction: column; } .field-visual { margin-top: 8px; } .field-legend { gap: 15px; } }
+    .field-note {
+      margin: 10px 0 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #eaeaec;
+      color: #53535a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    @container (min-width: 780px) {
+      .field-card { padding-bottom: 28px; }
+      .field-visual,
+      .field-guide { grid-area: 1 / 1; }
+      .field-visual { margin-inline-start: 5%; }
+      .field-guide {
+        align-self: end;
+        justify-self: start;
+        width: clamp(190px, 23cqw, 240px);
+        position: relative;
+      }
+      .field-legend { flex-direction: column; }
+    }
+    @media (max-width: 600px) { .field-heading { flex-direction: column; } }
 
   
     /* Dashboard heading and number typography */
@@ -696,6 +736,12 @@
       display: grid;
       gap: 12px;
       margin-bottom: 36px;
+    }
+    .dashboard-notes h2 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 2.7vw, 34px);
+      font-weight: 700;
+      line-height: 1.15;
     }
     .interpret-panel {
       background: #edecf3;
@@ -982,8 +1028,6 @@
       font-weight: 700;
       line-height: 1.4;
     }
-
-    .field-card .field-visual { margin-top: 0; }
 
     /* Align section headings with the dashboard cards */
     .field-heading,
@@ -1379,7 +1423,7 @@
         <!-- Positioning diagram: circles are drawn to the same scale as the bases -->
         <section class="card field-card" aria-labelledby="field-title">
           <div class="field-visual">
-            <svg id="field-diagram" viewBox="0 0 720 510" role="img" aria-labelledby="field-svg-title field-svg-desc">
+            <svg id="field-diagram" viewBox="12 8 696 494" role="img" aria-labelledby="field-svg-title field-svg-desc">
               <title id="field-svg-title">Outfield positioning circles</title>
               <desc id="field-svg-desc">The selected scenario places the three permitted outfield circles at equal distances from second base. The dots show the centers of the permitted circles.</desc>
               <path d="M 360 485 L 35 160 A 460 460 0 0 1 685 160 Z" fill="#dcebe0" />
@@ -1393,11 +1437,13 @@
               <g id="outfield-positions"></g>
             </svg>
           </div>
-          <div class="field-legend">
-            <span><i class="legend-dot"></i> Circle center</span>
-            <span><i class="legend-ring"></i> Permitted starting area</span>
+          <div class="field-guide">
+            <div class="field-legend">
+              <span><i class="legend-dot" aria-hidden="true"></i> Circle center</span>
+              <span><i class="legend-ring" aria-hidden="true"></i> Permitted starting area</span>
+            </div>
+            <p class="field-note">Depth is measured from second base and angles are measured off straightaway center. The 5 ft circles mark the allowed zones in left and right field. The center-field circle has a 12 ft radius. The field outline is schematic.</p>
           </div>
-          <p class="field-note">Depth is measured from second base and angles are measured off straightaway center. The 5 ft circles mark the allowed zones in left and right field. The center-field circle has a 12 ft radius. The field outline is schematic.</p>
         </section>
 
         <!-- Overview heading -->
@@ -1616,6 +1662,7 @@
 
       <hr class="dashboard-divider">
       <div class="dashboard-notes">
+        <h2>More</h2>
         <!-- Expandable interpretation note -->
         <section class="interpret-panel">
           <button class="interpret-toggle" id="interpret-toggle" type="button"
