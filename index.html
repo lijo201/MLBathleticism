@@ -1314,7 +1314,7 @@
 
     <section class="hero" aria-label="Athleticism Lab introduction">
       <video class="hero-media" id="hero-media" src="MLB_HERO_TRIM.mp4"
-        preload="metadata" muted playsinline loop aria-hidden="true"></video>
+        preload="metadata" muted playsinline aria-hidden="true"></video>
       <div class="hero-content">
         <h1>Compare Scenarios</h1>
         <p class="intro">Explore how outfield positioning rules could change catchability, offensive outcomes, and defensive movement.</p>
@@ -2008,6 +2008,7 @@
       const video = document.getElementById("hero-media");
       const toggle = document.getElementById("hero-video-toggle");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const loopStart = 11;
       let wantsPlayback = !reducedMotion.matches;
       let inView = true;
       let isPlaying = false;
@@ -2030,6 +2031,10 @@
       video.addEventListener("pause", () => {
         isPlaying = false;
         toggle.textContent = "Play video";
+      });
+      video.addEventListener("ended", () => {
+        video.currentTime = loopStart;
+        syncPlayback();
       });
       video.addEventListener("error", () => {
         toggle.hidden = true;
@@ -2055,6 +2060,7 @@
       }
 
       video.muted = true;
+      video.currentTime = loopStart;
       toggle.hidden = Boolean(video.error);
       syncPlayback();
     })();
