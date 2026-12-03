@@ -34,17 +34,31 @@
     /* Navigation */
 
     .mlb-logo {
-  width: 50px;
-  height: auto;
-  display: block;
-}
+      width: 50px;
+      height: auto;
+      display: block;
+      border: 1px solid rgba(4, 30, 66, .15);
+      border-radius: 3px;
+    }
 
     .top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
       height: 64px;
-      border-bottom: 1px solid #e8e8ec;
-      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid rgba(29, 29, 31, .09);
+      background: #fafafa;
+      color: #1d1d1f;
       display: flex;
       align-items: center;
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .top {
+        background: rgba(255, 255, 255, .54);
+        -webkit-backdrop-filter: blur(24px) saturate(150%);
+        backdrop-filter: blur(24px) saturate(150%);
+      }
     }
 
     .nav {
@@ -495,22 +509,6 @@
       }
     }
   
-    /* Athleticism Lab navigation */
-    .top {
-      background: #303034;
-      border-bottom: 1px solid #414145;
-    }
-
-    .brand {
-      color: #fff;
-      font-family: Helvetica, Arial, sans-serif;
-    }
-
-    .mlb-logo {
-      border: 1px solid #fff;
-      border-radius: 3px;
-    }
-
     /* Center the brand and introduction */
     .nav {
       justify-content: center;
@@ -562,17 +560,6 @@
     }
 
   
-    /* Sticky, translucent navigation */
-    .top {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(38, 38, 42, 0.78);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      backdrop-filter: blur(20px) saturate(160%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
     /* Full-screen opening video with a still fallback */
     html { scroll-behavior: smooth; }
     .wrap { padding-top: 0; }
@@ -1103,7 +1090,6 @@
       border: 0;
       background: #dcdce1;
     }
-    .history-card { margin-top: 16px; }
     .park-picker { display: grid; gap: 7px; max-width: 24rem; margin: 16px 0 6px; }
     .park-picker label { font-size: 14px; font-weight: 650; }
     .park-picker select {
@@ -1119,14 +1105,7 @@
     .park-picker select:focus-visible { outline: 2px solid #bd1832; outline-offset: 3px; }
     .park-table th, .park-table td { white-space: normal; border-color: #dedee3; }
     .park-table tbody th { font-size: inherit; font-weight: 500; color: inherit; }
-    .park-table td, .history-card td { font-variant-numeric: tabular-nums; }
-    .history-card summary {
-      cursor: pointer;
-      font-size: 20px;
-      font-weight: 650;
-      letter-spacing: -0.02em;
-    }
-    .history-card .subtle { line-height: 1.5; }
+    .park-table td { font-variant-numeric: tabular-nums; }
     @media (min-width: 960px) {
       #assumption-help { min-height: 3lh; }
     }
@@ -1137,7 +1116,6 @@
     }
     @media (max-width: 520px) {
       .park-table th, .park-table td { padding-inline: 8px; }
-      .history-card th { white-space: normal; }
     }
   </style>
 </head>
@@ -1470,23 +1448,6 @@
         </table>
       </section>
 
-      <details class="card history-card">
-        <summary>Historical positioning trends</summary>
-        <p class="subtle">The notebook compares outcomes associated with an additional 10 ft of center-field depth from 2016 through partial 2026. Counts are per team per game. These historical associations describe how the figures moved together.</p>
-        <div class="tablewrap" tabindex="0" role="region" aria-label="Historical positioning trends table">
-          <table aria-label="Historical associations per 10 ft of center-field depth">
-            <thead>
-              <tr>
-                <th scope="col">Outcome</th>
-                <th scope="col">Within the same park</th>
-                <th scope="col">Accounting for park and season</th>
-              </tr>
-            </thead>
-            <tbody id="history-results"></tbody>
-          </table>
-        </div>
-      </details>
-
       <!-- Expandable interpretation note -->
       <section class="interpret-panel">
         <button class="interpret-toggle" id="interpret-toggle" type="button"
@@ -1566,13 +1527,6 @@
       {"name": "T-Mobile Park", "plays": 24689, "best": {"runs": 0.071, "xbh": 0.326, "woba": 0.003}, "middle": {"runs": 0.566, "xbh": 0.68, "woba": 0.02}},
       {"name": "Sahlen Field", "plays": 1501, "best": {"runs": 0.121, "xbh": 0.321, "woba": 0.005}, "middle": {"runs": 0.559, "xbh": 0.645, "woba": 0.019}},
       {"name": "Great American Ball Park", "plays": 25157, "best": {"runs": 0.002, "xbh": 0.264, "woba": 0.0}, "middle": {"runs": 0.55, "xbh": 0.645, "woba": 0.018}}
-    ];
-    const history = [
-      ["Runs", -0.006, -0.032],
-      ["Doubles and triples", -0.138, -0.094],
-      ["Home runs", 0.001, 0.006],
-      ["Strikeouts", 0.317, 0.053],
-      ["wOBA", -0.003, -0.002]
     ];
     const roster = {"share": 14, "runs": 0.72};
 
@@ -1775,10 +1729,6 @@
     parkSelect.addEventListener("change", renderPark);
     renderPark();
 
-    $("#history-results").innerHTML = history.map(([outcome, park, parkAndSeason]) => `
-      <tr><th scope="row">${outcome}</th><td>${sign(park, 3)}</td><td>${sign(parkAndSeason, 3)}</td></tr>
-    `).join("");
-
     $("#roster-note").textContent =
       `Under the proposed rule at the closest legal spot, ${roster.share}% of measured routes were at least 20 ft longer. ` +
       `Those plays added ${roster.runs.toFixed(2)} runs per team per game before the gains on other plays offset part of the change. ` +
@@ -1854,7 +1804,7 @@
         });
       }, { threshold: 0, rootMargin: "0px 0px -5% 0px" });
 
-      document.querySelectorAll(".field-card, .metrics > .card, .detail > .card, .comparison, .park-card, .history-card, .interpret-panel")
+      document.querySelectorAll(".field-card, .metrics > .card, .detail > .card, .comparison, .park-card, .interpret-panel")
         .forEach((card) => {
           if (card.getBoundingClientRect().top >= window.innerHeight) {
             card.classList.add("scroll-reveal");
