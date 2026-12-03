@@ -323,6 +323,15 @@
       letter-spacing: 0;
     }
 
+    @supports (background-clip: text) {
+      .metric-value {
+        width: fit-content;
+        background-image: linear-gradient(180deg, #0e0d28 10%, #29269c 92%);
+        background-clip: text;
+        color: transparent;
+      }
+    }
+
     @media (forced-colors: active) {
       .metric-value { color: CanvasText; }
     }
@@ -447,8 +456,9 @@
       justify-items: start;
       gap: 6px;
       margin-top: 16px;
-      padding-bottom: 15px;
-      border-bottom: 1px solid #dedee3;
+      padding: clamp(16px, 2.1cqw, 24px);
+      border-radius: 20px;
+      background: #edecf3;
     }
 
     .woba-feature .metric-value {
@@ -1171,80 +1181,7 @@
     :root, body { background: #fff; }
     .card:not(.comparison) { background: #f5f5f7; }
 
-    /* Findings */
-    .findings {
-      --findings-surface: #f6f5f3;
-      --findings-accent: #a9432d;
-      --findings-rule: #e5ded9;
-    }
-
-    .findings .card {
-      min-width: 0;
-      background: var(--findings-surface);
-      border: 1px solid #eeebe7;
-      border-radius: clamp(20px, 3cqw, 32px);
-    }
-
-    .findings .metric:nth-child(2) {
-      background: #fbf0eb;
-      border-color: #f0e0d8;
-    }
-
-    .findings .metric { gap: 10px; }
-
-    .findings .metric-title {
-      color: #45413f;
-      font-weight: 650;
-    }
-
-    .findings .metric > .metric-title::before {
-      content: "";
-      display: block;
-      width: 18px;
-      height: 4px;
-      margin-bottom: 12px;
-      border-radius: 4px;
-      background: #c78979;
-    }
-
-    .findings .metric:nth-child(2) > .metric-title::before { background: var(--findings-accent); }
-
-    .findings .metric-value {
-      color: #201d1b;
-    }
-
-    .findings .metric-value small {
-      color: var(--findings-accent);
-    }
-
-    .findings .section-head h3 { letter-spacing: -.02em; }
-    .findings .subtle, .findings .helper { color: #655c58; }
-
-    .findings .outcome-chart {
-      margin-top: 18px;
-      padding: clamp(12px, 1.8cqw, 20px);
-      border-radius: 20px;
-      background: #fff;
-    }
-
-    .findings .outcome-bar { background: #b34f37; }
-    .findings .outcome-bar.is-decrease { background: #8a7771; }
-    .findings .outcome-track { background-image: linear-gradient(#c4b4ac, #c4b4ac); }
-    .findings .outcome-subtotal, .findings .outcome-unchanged { border-color: var(--findings-rule); }
-    .findings .outcome-subtotal strong { color: var(--findings-accent); }
-
-    .findings .woba-feature {
-      margin-top: 18px;
-      padding: clamp(16px, 2.1cqw, 24px);
-      border: 0;
-      border-radius: 20px;
-      background: radial-gradient(ellipse at top right, #442a25, transparent 72%), #241d1b;
-    }
-
-    .findings .woba-feature .metric-title { color: #ffc1ae; }
-    .findings .woba-feature .metric-value { color: #fff; }
-    .findings .woba-feature .metric-foot { color: #e3d7d2; }
-
+    /* Scoring and movement tiles */
     .scoring-stats {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1264,14 +1201,14 @@
     }
 
     .scoring-stat > strong {
-      color: #201d1b;
+      color: #1d1d1f;
       font-size: clamp(21px, 3cqw, 29px);
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
     }
 
     .scoring-stat > span {
-      color: #645a55;
+      color: #606068;
       font-size: 12px;
       line-height: 1.35;
     }
@@ -1287,7 +1224,7 @@
     .scoring-stat .route-meter {
       height: 4px;
       border-radius: 3px;
-      background: linear-gradient(to right, #b34f37 var(--route-share), #f1e9e4 var(--route-share));
+      background: linear-gradient(to right, #373294 var(--route-share), #dedee3 var(--route-share));
     }
 
     .dashboard-divider {
