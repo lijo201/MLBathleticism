@@ -348,7 +348,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
       gap: 16px;
-      margin-top: clamp(26px, 3.3cqw, 40px);
+      margin-top: 16px;
     }
 
     .outcome-chart {
@@ -1140,8 +1140,6 @@
       line-height: 1.4;
     }
 
-    .overview-comparison { font-weight: 400; }
-
     /* Align section headings with the dashboard cards */
     .field-heading,
     .overview {
@@ -1178,19 +1176,7 @@
       perspective-origin: 50% 50%;
     }
     #field-diagram {
-      transform-origin: center center;
       transform: rotateX(12deg);
-      animation: field-drift 9s ease-in-out infinite alternate;
-    }
-    @keyframes field-drift {
-      from { transform: rotateX(12deg) rotateY(-3deg); }
-      to { transform: rotateX(12deg) rotateY(3deg); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #field-diagram {
-        animation: none;
-        transform: rotateX(12deg);
-      }
     }
 
     /* Dark treatment for the scenario comparison */
@@ -1528,19 +1514,26 @@
       <div class="scenario-results">
         <!-- Positioning diagram: circles are drawn to the same scale as the bases -->
         <section class="card field-card" aria-labelledby="field-title">
-          <div class="field-visual">
+          <div class="field-visual" id="field-visual">
             <svg id="field-diagram" viewBox="18 8 684 494" role="img" aria-labelledby="field-svg-title field-svg-desc">
               <title id="field-svg-title">Outfield positioning circles</title>
               <desc id="field-svg-desc">The selected scenario places the three permitted outfield circles at equal distances from second base. The dots show the centers of the permitted circles.</desc>
-              <path d="M 360 485 L 35 160 A 460 460 0 0 1 685 160 Z" fill="#dcebe0" />
-              <path d="M 35 160 L 360 485 L 685 160" fill="none" stroke="#8daa96" stroke-width="2" />
-              <path d="M 360 485 L 433.19 411.81 L 360 338.63 L 286.81 411.81 Z" fill="#f5f5f7" stroke="#829f8b" stroke-width="2"/>
-              <path d="M 360 480 L 365 485 L 360 490 L 355 485 Z" fill="#90a99a"/>
-              <rect x="356" y="334.63" width="8" height="8" rx="1" fill="#6f8c79" transform="rotate(45 360 338.63)"/>
-              <rect x="429.19" y="407.81" width="8" height="8" rx="1" fill="#8aa393" transform="rotate(45 433.19 411.81)"/>
-              <rect x="282.81" y="407.81" width="8" height="8" rx="1" fill="#8aa393" transform="rotate(45 286.81 411.81)"/>
-              <text x="360" y="322" text-anchor="middle" class="base-label">SECOND BASE</text>
-              <g id="outfield-positions"></g>
+              <defs>
+                <clipPath id="field-fan">
+                  <path id="field-fan-edge" d="M 0 0 H 720 V 510 H 0 Z"/>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#field-fan)">
+                <path d="M 360 485 L 35 160 A 460 460 0 0 1 685 160 Z" fill="#dcebe0" />
+                <path d="M 35 160 L 360 485 L 685 160" fill="none" stroke="#8daa96" stroke-width="2" />
+                <path d="M 360 485 L 433.19 411.81 L 360 338.63 L 286.81 411.81 Z" fill="#f5f5f7" stroke="#829f8b" stroke-width="2"/>
+                <path d="M 360 480 L 365 485 L 360 490 L 355 485 Z" fill="#90a99a"/>
+                <rect x="356" y="334.63" width="8" height="8" rx="1" fill="#6f8c79" transform="rotate(45 360 338.63)"/>
+                <rect x="429.19" y="407.81" width="8" height="8" rx="1" fill="#8aa393" transform="rotate(45 433.19 411.81)"/>
+                <rect x="282.81" y="407.81" width="8" height="8" rx="1" fill="#8aa393" transform="rotate(45 286.81 411.81)"/>
+                <text x="360" y="322" text-anchor="middle" class="base-label">SECOND BASE</text>
+                <g id="outfield-positions"></g>
+              </g>
             </svg>
           </div>
           <div class="field-guide">
@@ -2239,7 +2232,7 @@
         });
       }, { threshold: 0, rootMargin: "0px 0px -5% 0px" });
 
-      document.querySelectorAll(".field-card, .metrics > .card, .detail > .card, .comparison, .park-card, .interpret-panel")
+      document.querySelectorAll(".metrics > .card, .detail > .card, .comparison, .park-card, .interpret-panel")
         .forEach((card) => {
           if (card.getBoundingClientRect().top >= window.innerHeight) {
             card.classList.add("scroll-reveal");
@@ -2249,6 +2242,48 @@
     }
 
     render();
+  </script>
+  <script>
+    (() => {
+      const field = document.getElementById("field-visual");
+      const fanEdge = document.getElementById("field-fan-edge");
+      const fullField = fanEdge.getAttribute("d");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let frame = 0;
+
+      function updateFieldFan() {
+        frame = 0;
+        if (reducedMotion.matches) {
+          fanEdge.setAttribute("d", fullField);
+          return;
+        }
+
+        const { top, height } = field.getBoundingClientRect();
+        const viewportCenter = window.innerHeight / 2;
+        const start = window.innerHeight * .94;
+        const end = viewportCenter - height / 2;
+        const progress = Math.max(0, Math.min(1, (start - top) / (start - end)));
+        if (progress === 1) {
+          fanEdge.setAttribute("d", fullField);
+          return;
+        }
+
+        // Swing both edges out from home plate, keeping the field coordinates fixed.
+        const eased = progress * progress * (3 - 2 * progress);
+        const spread = 28 + 460 * eased;
+        fanEdge.setAttribute("d", `M ${360 - spread} 0 H ${360 + spread} L 369 502 H 351 Z`);
+      }
+
+      function scheduleFieldFan() {
+        if (!frame) frame = window.requestAnimationFrame(updateFieldFan);
+      }
+
+      window.addEventListener("scroll", scheduleFieldFan, { passive: true });
+      window.addEventListener("resize", scheduleFieldFan);
+      window.addEventListener("pageshow", scheduleFieldFan);
+      reducedMotion.addEventListener("change", scheduleFieldFan);
+      updateFieldFan();
+    })();
   </script>
   <script>
     (() => {
