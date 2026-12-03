@@ -581,26 +581,14 @@
       position: absolute;
       inset: 0;
       z-index: -2;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      container-type: size;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       opacity: 0;
       pointer-events: none;
       transition: opacity 350ms ease;
     }
-    .hero-media.is-visible { opacity: 1; pointer-events: auto; }
-    .hero-media iframe {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 100%;
-      height: 100%;
-      width: max(100%, 177.778cqh);
-      height: max(100%, 56.25cqw);
-      transform: translate(-50%, -50%);
-      border: 0;
-    }
+    .hero-media.is-visible { opacity: 1; }
     .hero-video-toggle {
       position: absolute;
       right: clamp(12px, 2.25vw, 32px);
@@ -1325,9 +1313,8 @@
     <!-- Introduction -->
 
     <section class="hero" aria-label="Athleticism Lab introduction">
-      <div class="hero-media" id="hero-media">
-        <div id="hero-player"></div>
-      </div>
+      <video class="hero-media" id="hero-media" src="MLB_HERO_TRIM.mp4"
+        preload="metadata" muted playsinline loop aria-hidden="true"></video>
       <div class="hero-content">
         <h1>Compare Scenarios</h1>
         <p class="intro">Explore how outfield positioning rules could change catchability, offensive outcomes, and defensive movement.</p>
@@ -2018,106 +2005,39 @@
   </script>
   <script>
     (() => {
-      const media = document.getElementById("hero-media");
+      const video = document.getElementById("hero-media");
       const toggle = document.getElementById("hero-video-toggle");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const clip = { videoId: "4ax2w_YJLqM", startSeconds: 82 };
-      const clipEnd = 117;
       let wantsPlayback = !reducedMotion.matches;
       let inView = true;
-      let loadingPlayer = false;
-      let player;
-      let clipLoaded = false;
-      let loopTimer;
-      let rewinding = false;
-
-      function canPlay() {
-        return wantsPlayback && inView && !document.hidden;
-      }
+      let isPlaying = false;
 
       function syncPlayback() {
-        toggle.textContent = wantsPlayback ? "Pause video" : "Play video";
-        if (!player) return;
-
-        if (!canPlay()) {
-          player.pauseVideo();
-        } else if (clipLoaded) {
-          player.playVideo();
+        if (wantsPlayback && inView && !document.hidden) {
+          video.play().catch(() => {
+            // After blocked autoplay, the button can start playback with a click.
+          });
         } else {
-          clipLoaded = true;
-          player.loadVideoById(clip);
+          video.pause();
         }
       }
 
-      function rewindClip() {
-        if (rewinding || !canPlay()) return;
-        rewinding = true;
-        player.seekTo(clip.startSeconds, true);
-      }
-
-      function useStillImage() {
-        clearInterval(loopTimer);
+      video.addEventListener("playing", () => {
+        isPlaying = true;
+        video.classList.add("is-visible");
+        toggle.textContent = "Pause video";
+      });
+      video.addEventListener("pause", () => {
+        isPlaying = false;
+        toggle.textContent = "Play video";
+      });
+      video.addEventListener("error", () => {
         toggle.hidden = true;
-        media.classList.remove("is-visible");
-        player?.destroy();
-        player = undefined;
-      }
-
-      function loadPlayer() {
-        if (loadingPlayer) return;
-        loadingPlayer = true;
-        window.onYouTubeIframeAPIReady = () => {
-          new YT.Player("hero-player", {
-            videoId: clip.videoId,
-            playerVars: {
-              controls: 0,
-              playsinline: 1,
-              rel: 0,
-              origin: window.location.origin,
-              start: clip.startSeconds
-            },
-            events: {
-              onReady({ target }) {
-                player = target;
-                player.getIframe().title = "World Series highlights";
-                player.getIframe().tabIndex = -1;
-                player.mute();
-                syncPlayback();
-              },
-              onStateChange({ data }) {
-                clearInterval(loopTimer);
-                if (data === YT.PlayerState.PLAYING) {
-                  media.classList.add("is-visible");
-                  // Rewind during playback so repeating the clip keeps the same player session.
-                  loopTimer = setInterval(() => {
-                    if (player.getCurrentTime() >= clipEnd) {
-                      rewindClip();
-                    } else {
-                      rewinding = false;
-                    }
-                  }, 100);
-                } else if (data === YT.PlayerState.ENDED && canPlay()) {
-                  rewindClip();
-                  player.playVideo();
-                }
-              },
-              onAutoplayBlocked() {
-                wantsPlayback = false;
-                syncPlayback();
-              },
-              onError: useStillImage
-            }
-          });
-        };
-        const script = document.createElement("script");
-        script.src = "https://www.youtube.com/iframe_api";
-        script.onerror = useStillImage;
-        document.head.append(script);
-      }
+        video.classList.remove("is-visible");
+      });
 
       toggle.addEventListener("click", () => {
-        wantsPlayback = !wantsPlayback;
-        if (wantsPlayback) loadPlayer();
+        wantsPlayback = !isPlaying;
         syncPlayback();
       });
       reducedMotion.addEventListener("change", (event) => {
@@ -2131,11 +2051,11 @@
         new IntersectionObserver(([entry]) => {
           inView = entry.isIntersecting;
           syncPlayback();
-        }).observe(media);
+        }).observe(video);
       }
 
-      toggle.hidden = false;
-      if (wantsPlayback) loadPlayer();
+      video.muted = true;
+      toggle.hidden = Boolean(video.error);
       syncPlayback();
     })();
   </script>
