@@ -739,14 +739,7 @@
       display: grid;
       gap: 12px;
       margin-bottom: 36px;
-    }
-    .dashboard-notes h2 {
-      margin: 0 0 clamp(16px, 2vw, 28px);
-      font-size: clamp(24px, 2.7vw, 34px);
-      font-weight: 400;
-      letter-spacing: normal;
-      line-height: 1.15;
-      text-align: center;
+      padding-top: clamp(56px, calc(12px + 5.1vw), 79px);
     }
     .interpret-panel {
       background: #edecf3;
@@ -1667,7 +1660,6 @@
 
       <hr class="dashboard-divider">
       <div class="dashboard-notes">
-        <h2>More</h2>
         <!-- Expandable interpretation note -->
         <section class="interpret-panel">
           <button class="interpret-toggle" id="interpret-toggle" type="button"
