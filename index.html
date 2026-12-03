@@ -153,18 +153,53 @@
 
     /* Scenario and assumption controls */
 
+    .scenario-workspace {
+      display: grid;
+      gap: 24px;
+      max-width: 1504px;
+      margin-inline: auto;
+      padding-inline: clamp(16px, 3vw, 40px);
+      scroll-margin-top: 88px;
+    }
+
+    .scenario-results {
+      min-width: 0;
+      container-type: inline-size;
+    }
+
     .controls {
       display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: 30px;
-      margin-bottom: 18px;
+      gap: 20px;
+    }
+
+    @media (600px <= width < 960px) {
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 960px) {
+      .scenario-workspace {
+        grid-template-columns: minmax(0, 1fr) clamp(244px, 23vw, 308px);
+        gap: clamp(24px, 3vw, 44px);
+        align-items: start;
+      }
+
+      .controls {
+        grid-area: 1 / 2;
+        position: sticky;
+        top: 88px;
+        max-height: calc(100dvh - 108px);
+        overflow-y: auto;
+        padding: 24px;
+      }
+
+      .scenario-results { grid-area: 1 / 1; }
+      #scenarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #assumptions { display: grid; }
     }
 
     .label {
       font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: #777780;
+      color: #1d1d1f;
       font-weight: 700;
       margin-bottom: 14px;
     }
@@ -219,7 +254,7 @@
 
     .metrics {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -396,7 +431,6 @@
     /* Tablet layout */
 
     @media (max-width: 850px) {
-      .controls,
       .detail {
         grid-template-columns: 1fr;
       }
@@ -529,7 +563,7 @@
     }
 
   
-    /* Sticky, translucent navigation and positioning controls */
+    /* Sticky, translucent navigation */
     .top {
       position: sticky;
       top: 0;
@@ -540,26 +574,15 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    #scenario-controls {
-      position: sticky;
-      top: 64px;
-      z-index: 90;
-      background: rgba(255, 255, 255, 0.68);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      backdrop-filter: blur(18px) saturate(150%);
-      scroll-margin-top: 80px;
-    }
-
     /* Full-screen opening video with a still fallback */
     html { scroll-behavior: smooth; }
     .wrap { padding-top: 0; }
     .hero {
       position: relative;
       isolation: isolate;
-      width: 100vw;
+      width: 100%;
       min-height: calc(100svh - 64px);
       margin: 0 0 48px;
-      margin-left: calc(50% - 50vw);
       padding: 100px 24px 70px;
       display: flex;
       align-items: center;
@@ -593,15 +616,20 @@
       position: absolute;
       right: clamp(12px, 2.25vw, 32px);
       bottom: 12px;
-      min-height: 40px;
-      padding: 8px 12px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
       border: 1px solid rgba(255,255,255,.55);
-      border-radius: 999px;
+      border-radius: 50%;
       background: rgba(0,0,0,.55);
       color: #fff;
-      font-size: 12px;
     }
+    .hero-video-toggle:not([hidden]) { display: grid; place-items: center; }
+    .hero-video-toggle:hover { background: rgba(0,0,0,.75); }
     .hero-video-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .hero-video-toggle .video-icon-pause,
+    .hero-video-toggle[data-playing="true"] .video-icon-play { display: none; }
+    .hero-video-toggle[data-playing="true"] .video-icon-pause { display: block; }
     .hero-content { max-width: 800px; display: flex; flex-direction: column; align-items: center; }
     .hero h1 { letter-spacing: -0.015em; font-weight: 700; color: #fff; font-size: clamp(42px, 5.3vw, 76px); line-height: 1.03; text-shadow: 0 2px 22px rgba(0,0,0,.2); margin: 0 0 20px; }
     .hero .intro { color: rgba(255,255,255,.92); max-width: 660px; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.5; }
@@ -610,7 +638,6 @@
     .scroll-cue .arrow-stem { transform-box: fill-box; transform-origin: center top; animation: stem-length 1.8s ease-in-out infinite; }
     .scroll-cue .arrow-head { animation: arrow-extend 1.8s ease-in-out infinite; }
     .scroll-cue:focus-visible { outline: 2px solid white; outline-offset: 6px; border-radius: 4px; }
-    #scenario-controls { scroll-margin-top: 80px; }
     @keyframes stem-length { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(2); } }
     @keyframes arrow-extend { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(14px); } }
     @media (max-width: 850px) { .wrap { padding-top: 0; } .hero { align-items: center; padding-bottom: 52px; } }
@@ -643,34 +670,6 @@
     @media (max-width: 600px) { .field-heading { flex-direction: column; } .field-visual { margin-top: 8px; } .field-legend { gap: 15px; } }
 
   
-    /* Darken the controls when they are pinned beneath the navigation. */
-    #controls-sentinel { height: 1px; }
-    #scenario-controls {
-      transition: background-color 220ms ease, box-shadow 220ms ease, color 220ms ease;
-    }
-    #scenario-controls.is-stuck {
-      background: rgba(46, 46, 51, 0.84);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-      color: #fff;
-    }
-    #scenario-controls.is-stuck .label { color: rgba(255, 255, 255, 0.82); }
-    #scenario-controls.is-stuck .helper { color: rgba(255, 255, 255, 0.78); }
-    #scenario-controls.is-stuck .opt {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.28);
-      color: #fff;
-    }
-    #scenario-controls.is-stuck .opt[aria-pressed="true"] {
-      background: #fff;
-      border-color: #fff;
-      color: #1d1d1f;
-    }
-    #scenario-controls.is-stuck .opt:hover { border-color: #fff; }
-    @media (prefers-reduced-motion: reduce) {
-      #scenario-controls { transition: none; }
-    }
-
-  
     /* Dashboard heading and number typography */
     .overview h2 {
       display: inline-block;
@@ -701,104 +700,10 @@
     .row strong { font-weight: 600; }
 
   
-    /* When pinned, the scenario card blends into the navigation bar. */
-    #scenario-controls {
-      width: 100%;
-      margin-left: 0;
-      transition: width 320ms ease, margin-left 320ms ease,
-        border-radius 320ms ease, padding 320ms ease,
-        background-color 320ms ease, box-shadow 320ms ease;
-    }
-
-    #scenario-controls .helper {
-      max-height: 3.2em;
-      opacity: 1;
-      overflow: hidden;
-      transition: max-height 260ms ease, opacity 180ms ease, margin 260ms ease;
-    }
-
-    #scenario-controls.is-stuck {
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
-      border-radius: 0;
-      padding: 22px max(28px, calc((100vw - 1224px) / 2));
-      gap: 16px 30px;
-      background: rgba(38, 38, 42, 0.88);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
-    }
-
-    #scenario-controls.is-stuck .label {
-      font-size: 11px;
-      margin-bottom: 8px;
-    }
-
-    #scenario-controls.is-stuck .opt {
-      padding: 8px 13px;
-    }
-
-    #scenario-controls.is-stuck .helper {
-      max-height: 0;
-      opacity: 0;
-      margin: 0;
-    }
-
-    @media (max-width: 850px) {
-      #scenario-controls.is-stuck {
-        padding: 16px 20px;
-        gap: 10px;
-      }
-      #scenario-controls.is-stuck .label {
-        margin-bottom: 5px;
-      }
-      #scenario-controls.is-stuck .opt {
-        padding: 7px 9px;
-        font-size: 13px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #scenario-controls,
-      #scenario-controls .helper {
-        transition: none;
-      }
-    }
-
-  
-    /* Center each group when the controls join the navigation. */
-    #scenario-controls.is-stuck > div {
-      text-align: center;
-    }
-
-    #scenario-controls.is-stuck .options {
-      justify-content: center;
-    }
-
-  
-    /* Sentence-case labels and delayed navigation transition */
-    #scenario-controls .label {
-      text-transform: none;
-      letter-spacing: normal;
-      font-weight: 700;
-    }
-
-
-  
     /* Soft neutral label for modeled results */
     .pill {
       background: #f1f1f3;
       color: #777780;
-    }
-
-  
-    /* Separation between controls and the field */
-    .field-divider {
-      height: 1px;
-      background: #dedee3;
-      margin: 44px 0;
-    }
-    .field-card { margin-top: 0; }
-    @media (max-width: 600px) {
-      .field-divider { margin: 30px 0; }
     }
 
   
@@ -873,11 +778,8 @@
     }
 
   
-    /* Center scenario controls and warm field heading */
+    /* Warm field heading */
     .scenario-title { text-align: center; }
-    #scenario-controls > div { text-align: center; }
-    #scenario-controls .options { justify-content: center; }
-    #scenario-controls .opt { text-align: center; }
 
     #field-title {
       display: inline-block;
@@ -890,8 +792,7 @@
 
   
     /* Flat containers and MLB-red selected scenario */
-    .card,
-    #scenario-controls.is-stuck {
+    .card {
       box-shadow: none;
     }
 
@@ -1035,64 +936,26 @@
     }
 
   
-    /* More space and larger labels in the sticky controls */
-    #scenario-controls.is-stuck {
-      padding-top: 27px;
-      padding-bottom: 27px;
-    }
-
-    #scenario-controls.is-stuck .label {
-      font-size: 14px;
-      margin-bottom: 11px;
-    }
-
-    @media (max-width: 850px) {
-      #scenario-controls.is-stuck {
-        padding-top: 18px;
-        padding-bottom: 18px;
-      }
-
-      #scenario-controls.is-stuck .label {
-        font-size: 13px;
-        margin-bottom: 7px;
-      }
-    }
-
-  
-    /* Larger labels for the sticky controls */
-    #scenario-controls.is-stuck .label { font-size: 17px; }
-
-    @media (max-width: 850px) {
-      #scenario-controls.is-stuck .label { font-size: 15px; }
-    }
-
     /* Simple, rounded scenario controls */
     #scenario-controls .opt {
       border-radius: 999px;
-      padding: 10px 18px;
-      box-shadow: none;
+      min-height: 40px;
+      padding: 8px 10px;
       font-weight: 600;
+      text-align: center;
       transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
     }
     #scenario-controls .opt:not([aria-pressed="true"]) {
       background: rgba(0, 0, 0, .035);
       border-color: transparent;
     }
-    #scenario-controls.is-stuck .opt:not([aria-pressed="true"]) {
-      background: rgba(255, 255, 255, .09);
-      border-color: transparent;
-    }
     #scenario-controls .opt:not([aria-pressed="true"]):hover {
       background: rgba(0, 0, 0, .08);
-    }
-    #scenario-controls.is-stuck .opt:not([aria-pressed="true"]):hover {
-      background: rgba(255, 255, 255, .18);
     }
     #scenario-controls .opt:focus-visible {
       outline: 2px solid #bd1832;
       outline-offset: 3px;
     }
-    #scenario-controls.is-stuck .opt:focus-visible { outline-color: #fff; }
 
     /* Blue-to-black gradient for the three headline metrics */
     .metric-value {
@@ -1220,7 +1083,6 @@
     /* Light-grey cards on a white page */
     :root, body { background: #fff; }
     .card:not(.comparison) { background: #f5f5f7; }
-    #scenario-controls:not(.is-stuck) { background: rgba(245, 245, 247, .85); }
     .detail .row { border-bottom-color: #dedee3; }
 
     /* Plain model-estimates label */
@@ -1254,10 +1116,15 @@
       letter-spacing: -0.02em;
     }
     .history-card .subtle { line-height: 1.5; }
-    #assumption-help { min-height: 2.5em; }
-    #scenario-controls.is-stuck #assumption-help { min-height: 0; }
+    @media (min-width: 960px) {
+      #assumption-help { min-height: 3lh; }
+    }
+    @container (max-width: 680px) {
+      .detail { grid-template-columns: minmax(0, 1fr); }
+      .metrics > .card { padding: 20px; }
+      .metric-value { font-size: clamp(28px, 5.5cqw, 42px); }
+    }
     @media (max-width: 520px) {
-      #scenario-controls .opt { padding-inline: 10px; }
       .park-table th, .park-table td { padding-inline: 8px; }
       .history-card th { white-space: normal; }
     }
@@ -1308,7 +1175,7 @@
   </div>
 </header>
 
-  <main class="wrap">
+  <main>
 
     <!-- Introduction -->
 
@@ -1318,7 +1185,7 @@
       <div class="hero-content">
         <h1>Compare Scenarios</h1>
         <p class="intro">Explore how outfield positioning rules could change catchability, offensive outcomes, and defensive movement.</p>
-        <a class="scroll-cue" href="#scenario-controls" aria-label="Scroll to positioning scenarios">
+        <a class="scroll-cue" href="#positioning-workspace" aria-label="Scroll to positioning scenarios">
           <span>SCROLL TO EXPLORE</span>
           <svg viewBox="0 0 24 38" width="24" height="38" fill="none" aria-hidden="true">
             <path class="arrow-stem" d="M12 4v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -1326,299 +1193,307 @@
           </svg>
         </a>
       </div>
-      <button class="hero-video-toggle" type="button" id="hero-video-toggle" hidden>Play video</button>
-    </section>
-
-    <!-- Dashboard controls -->
-
-    
-
-    <div id="controls-sentinel" aria-hidden="true"></div>
-    <section class="card controls" id="scenario-controls" aria-label="Dashboard controls">
-
-      <div>
-        <div class="label">Positioning scenario</div>
-
-        <!-- Scenario buttons are added by JavaScript -->
-        <div class="options" id="scenarios"></div>
-
-        <p class="helper">
-          Circle distance from second base / corner angle
-        </p>
-      </div>
-
-      <div>
-        <div class="label">Starting position assumption</div>
-
-        <div class="options" id="assumptions">
-          <button
-            class="opt"
-            type="button"
-            data-mode="best"
-            aria-pressed="true"
-          >
-            Closest legal spot
-          </button>
-
-          <button
-            class="opt"
-            type="button"
-            data-mode="observed"
-            aria-pressed="false"
-          >
-            Observed spot
-          </button>
-
-          <button
-            class="opt"
-            type="button"
-            data-mode="middle"
-            aria-pressed="false"
-          >
-            Circle center
-          </button>
-        </div>
-
-        <p class="helper" id="assumption-help"></p>
-      </div>
-
-    </section>
-
-    <div class="field-divider" aria-hidden="true"></div>
-
-    <!-- Positioning diagram: circles are drawn to the same scale as the bases -->
-    <div class="field-heading">
-      <div>
-        <h2 id="field-title">Outfielder Positioning</h2>
-        <p class="field-description">See how the selected rule places the three allowed outfield zones.</p>
-      </div>
-    </div>
-
-    <section class="card field-card" aria-labelledby="field-title">
-      <div class="field-visual">
-        <svg id="field-diagram" viewBox="0 0 720 510" role="img" aria-labelledby="field-svg-title field-svg-desc">
-          <title id="field-svg-title">Outfield positioning circles</title>
-          <desc id="field-svg-desc">The selected scenario places the three permitted outfield circles at equal distances from second base. The dots show the centers of the permitted circles.</desc>
-          <path d="M 360 485 L 35 160 A 460 460 0 0 1 685 160 Z" fill="#dcebe0" />
-          <path d="M 35 160 L 360 485 L 685 160" fill="none" stroke="#8daa96" stroke-width="2" />
-          <path d="M 360 485 L 433.19 411.81 L 360 338.63 L 286.81 411.81 Z" fill="#f5f5f7" stroke="#829f8b" stroke-width="2"/>
-          <path d="M 360 480 L 365 485 L 360 490 L 355 485 Z" fill="#90a99a"/>
-          <rect x="356" y="334.63" width="8" height="8" rx="1" fill="#6f8c79" transform="rotate(45 360 338.63)"/>
-          <rect x="429.19" y="407.81" width="8" height="8" rx="1" fill="#8aa393" transform="rotate(45 433.19 411.81)"/>
-          <rect x="282.81" y="407.81" width="8" height="8" rx="1" fill="#8aa393" transform="rotate(45 286.81 411.81)"/>
-          <text x="360" y="322" text-anchor="middle" class="base-label">SECOND BASE</text>
-          <g id="outfield-positions"></g>
+      <button class="hero-video-toggle" type="button" id="hero-video-toggle" aria-label="Play video" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path class="video-icon-play" d="M9 5.5a1 1 0 0 0-1.5.86v11.28a1 1 0 0 0 1.5.86l9.4-5.64a1 1 0 0 0 0-1.72Z"/>
+          <g class="video-icon-pause">
+            <rect x="7" y="5" width="3.5" height="14" rx="1"/>
+            <rect x="13.5" y="5" width="3.5" height="14" rx="1"/>
+          </g>
         </svg>
-      </div>
-      <div class="field-legend">
-        <span><i class="legend-dot"></i> Circle center</span>
-        <span><i class="legend-ring"></i> Permitted starting area</span>
-      </div>
-      <p class="field-note">Depth is measured from second base and angles are measured off straightaway center. The 5 ft circles mark the allowed zones in left and right field. The center-field circle has a 12 ft radius. The field outline is schematic.</p>
+      </button>
     </section>
 
-    <!-- Overview heading -->
+    <section class="scenario-workspace" id="positioning-workspace" aria-label="Positioning scenarios">
+      <aside class="card controls" id="scenario-controls" aria-label="Dashboard controls">
 
-    <div class="overview">
-      <div>
-        <h2>What changes on the field.</h2>
-
-        <p class="overview-comparison">Compared with actual positioning</p>
-
-        
-      </div>
-    </div>
-
-    <!-- Key metric cards -->
-
-    <section
-      class="metrics"
-      aria-label="Key scenario results"
-      aria-live="polite"
-    >
-
-      <article class="card metric">
-        <div class="metric-title">Catch probability</div>
-
-        <div class="metric-value purple" id="catch"></div>
-
-        <div class="metric-foot">
-          Average change across eligible batted balls
-        </div>
-      </article>
-
-      <article class="card metric">
-        <div class="metric-title">Runs per team / game</div>
-
-        <div class="metric-value orange" id="runs"></div>
-
-        <div class="metric-foot">
-          Estimated change in offensive scoring
-        </div>
-      </article>
-
-      <article class="card metric">
-        <div class="metric-title">Distance to the ball</div>
-
-        <div class="metric-value blue" id="distance"></div>
-
-        <div class="metric-foot">
-          Median change in required travel distance
-        </div>
-      </article>
-
-    </section>
-
-    <!-- Offensive details -->
-
-    <section class="detail">
-
-      <article class="card">
-        <div class="section-head">
-          <div>
-            <h3>Play outcomes</h3>
-
-            <p class="subtle">
-              Estimated change per team, per game
-            </p>
-          </div>
-
-          <span class="pill">Model estimates</span>
-        </div>
-
-        <!-- Outcome rows are added by JavaScript -->
-        <div id="offense"></div>
-      </article>
-
-      <article class="card">
-        <div class="section-head">
-          <div>
-            <h3>Scoring and movement</h3>
-
-            <p class="subtle">
-              A closer look at the selected scenario
-            </p>
-          </div>
-        </div>
-
-        <div class="row">
-          <span>Change in wOBA</span>
-          <strong id="woba"></strong>
-        </div>
-
-        <div class="row">
-          <span>Runs per team / game with the rule</span>
-          <strong id="season-rate"></strong>
-        </div>
-
-        <div class="row">
-          <span>Routes at least 20 ft longer</span>
-          <strong id="longer-routes"></strong>
-        </div>
-
-        <div class="row">
-          <span>Change over 162 games</span>
-          <strong id="season"></strong>
-        </div>
-
-        <p class="helper">
-          The scoring estimate starts from a typical-season baseline of 4.45 runs per team per game.
-          The 162-game figure scales the rounded run change for context.
-        </p>
-      </article>
-
-    </section>
-
-    <!-- Scenario comparison -->
-
-    <section class="card comparison">
-      <div class="section-head">
         <div>
-          <h3>Compare every scenario.</h3>
+          <div class="label" id="scenario-label">Positioning scenario</div>
 
-          <p class="subtle">
-            Changes from actual positioning · selected assumption
+          <!-- Scenario buttons are added by JavaScript -->
+          <div class="options" id="scenarios" role="group" aria-labelledby="scenario-label" aria-describedby="scenario-help"></div>
+
+          <p class="helper" id="scenario-help">
+            Circle distance from second base / corner angle
           </p>
         </div>
-      </div>
 
-      <div class="tablewrap" tabindex="0" role="region" aria-label="Scenario comparison table">
-        <table>
-          <thead>
-            <tr>
-              <th>Scenario</th>
-              <th>Catch probability</th>
-              <th>Runs / team / game</th>
-              <th>wOBA</th>
-              <th>Median distance</th>
-            </tr>
-          </thead>
-
-          <!-- Comparison rows are added by JavaScript -->
-          <tbody id="comparison"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card park-card" aria-labelledby="park-heading">
-      <div class="section-head">
         <div>
-          <h3 id="park-heading">Ballpark comparison</h3>
-          <p class="subtle">Proposed 170 ft / 35° rule · ballparks with at least 1,000 modeled balls</p>
+          <div class="label" id="assumption-label">Starting position assumption</div>
+
+          <div class="options" id="assumptions" role="group" aria-labelledby="assumption-label" aria-describedby="assumption-help">
+            <button
+              class="opt"
+              type="button"
+              data-mode="best"
+              aria-pressed="true"
+            >
+              Closest legal spot
+            </button>
+
+            <button
+              class="opt"
+              type="button"
+              data-mode="observed"
+              aria-pressed="false"
+            >
+              Observed spot
+            </button>
+
+            <button
+              class="opt"
+              type="button"
+              data-mode="middle"
+              aria-pressed="false"
+            >
+              Circle center
+            </button>
+          </div>
+
+          <p class="helper" id="assumption-help"></p>
         </div>
+
+      </aside>
+
+      <div class="scenario-results">
+        <!-- Positioning diagram: circles are drawn to the same scale as the bases -->
+        <div class="field-heading">
+          <div>
+            <h2 id="field-title">Outfielder Positioning</h2>
+            <p class="field-description">See how the selected rule places the three allowed outfield zones.</p>
+          </div>
+        </div>
+
+        <section class="card field-card" aria-labelledby="field-title">
+          <div class="field-visual">
+            <svg id="field-diagram" viewBox="0 0 720 510" role="img" aria-labelledby="field-svg-title field-svg-desc">
+              <title id="field-svg-title">Outfield positioning circles</title>
+              <desc id="field-svg-desc">The selected scenario places the three permitted outfield circles at equal distances from second base. The dots show the centers of the permitted circles.</desc>
+              <path d="M 360 485 L 35 160 A 460 460 0 0 1 685 160 Z" fill="#dcebe0" />
+              <path d="M 35 160 L 360 485 L 685 160" fill="none" stroke="#8daa96" stroke-width="2" />
+              <path d="M 360 485 L 433.19 411.81 L 360 338.63 L 286.81 411.81 Z" fill="#f5f5f7" stroke="#829f8b" stroke-width="2"/>
+              <path d="M 360 480 L 365 485 L 360 490 L 355 485 Z" fill="#90a99a"/>
+              <rect x="356" y="334.63" width="8" height="8" rx="1" fill="#6f8c79" transform="rotate(45 360 338.63)"/>
+              <rect x="429.19" y="407.81" width="8" height="8" rx="1" fill="#8aa393" transform="rotate(45 433.19 411.81)"/>
+              <rect x="282.81" y="407.81" width="8" height="8" rx="1" fill="#8aa393" transform="rotate(45 286.81 411.81)"/>
+              <text x="360" y="322" text-anchor="middle" class="base-label">SECOND BASE</text>
+              <g id="outfield-positions"></g>
+            </svg>
+          </div>
+          <div class="field-legend">
+            <span><i class="legend-dot"></i> Circle center</span>
+            <span><i class="legend-ring"></i> Permitted starting area</span>
+          </div>
+          <p class="field-note">Depth is measured from second base and angles are measured off straightaway center. The 5 ft circles mark the allowed zones in left and right field. The center-field circle has a 12 ft radius. The field outline is schematic.</p>
+        </section>
+
+        <!-- Overview heading -->
+
+        <div class="overview">
+          <div>
+            <h2>What changes on the field.</h2>
+
+            <p class="overview-comparison">Compared with actual positioning</p>
+
+
+          </div>
+        </div>
+
+        <!-- Key metric cards -->
+
+        <section
+          class="metrics"
+          aria-label="Key scenario results"
+          aria-live="polite"
+        >
+
+          <article class="card metric">
+            <div class="metric-title">Catch probability</div>
+
+            <div class="metric-value purple" id="catch"></div>
+
+            <div class="metric-foot">
+              Average change across eligible batted balls
+            </div>
+          </article>
+
+          <article class="card metric">
+            <div class="metric-title">Runs per team / game</div>
+
+            <div class="metric-value orange" id="runs"></div>
+
+            <div class="metric-foot">
+              Estimated change in offensive scoring
+            </div>
+          </article>
+
+          <article class="card metric">
+            <div class="metric-title">Distance to the ball</div>
+
+            <div class="metric-value blue" id="distance"></div>
+
+            <div class="metric-foot">
+              Median change in required travel distance
+            </div>
+          </article>
+
+        </section>
+
+        <!-- Offensive details -->
+
+        <section class="detail">
+
+          <article class="card">
+            <div class="section-head">
+              <div>
+                <h3>Play outcomes</h3>
+
+                <p class="subtle">
+                  Estimated change per team, per game
+                </p>
+              </div>
+
+              <span class="pill">Model estimates</span>
+            </div>
+
+            <!-- Outcome rows are added by JavaScript -->
+            <div id="offense"></div>
+          </article>
+
+          <article class="card">
+            <div class="section-head">
+              <div>
+                <h3>Scoring and movement</h3>
+
+                <p class="subtle">
+                  A closer look at the selected scenario
+                </p>
+              </div>
+            </div>
+
+            <div class="row">
+              <span>Change in wOBA</span>
+              <strong id="woba"></strong>
+            </div>
+
+            <div class="row">
+              <span>Runs per team / game with the rule</span>
+              <strong id="season-rate"></strong>
+            </div>
+
+            <div class="row">
+              <span>Routes at least 20 ft longer</span>
+              <strong id="longer-routes"></strong>
+            </div>
+
+            <div class="row">
+              <span>Change over 162 games</span>
+              <strong id="season"></strong>
+            </div>
+
+            <p class="helper">
+              The scoring estimate starts from a typical-season baseline of 4.45 runs per team per game.
+              The 162-game figure scales the rounded run change for context.
+            </p>
+          </article>
+
+        </section>
+
+        <!-- Scenario comparison -->
+
+        <section class="card comparison">
+          <div class="section-head">
+            <div>
+              <h3>Compare every scenario.</h3>
+
+              <p class="subtle">
+                Changes from actual positioning · selected assumption
+              </p>
+            </div>
+          </div>
+
+          <div class="tablewrap" tabindex="0" role="region" aria-label="Scenario comparison table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Catch probability</th>
+                  <th>Runs / team / game</th>
+                  <th>wOBA</th>
+                  <th>Median distance</th>
+                </tr>
+              </thead>
+
+              <!-- Comparison rows are added by JavaScript -->
+              <tbody id="comparison"></tbody>
+            </table>
+          </div>
+        </section>
+
       </div>
-      <div class="park-picker">
-        <label for="park-select">Ballpark</label>
-        <select id="park-select" aria-describedby="park-sample"></select>
-      </div>
-      <p id="park-sample" class="helper" aria-live="polite"></p>
-      <table class="park-table" aria-label="Snapshot of the selected ballpark">
-        <thead>
-          <tr>
-            <th scope="col">Estimated change</th>
-            <th scope="col">Closest legal spot</th>
-            <th scope="col">Circle center</th>
-          </tr>
-        </thead>
-        <tbody id="park-results" aria-live="polite"></tbody>
-      </table>
     </section>
 
-    <details class="card history-card">
-      <summary>Historical positioning trends</summary>
-      <p class="subtle">The notebook compares outcomes associated with an additional 10 ft of center-field depth from 2016 through partial 2026. Counts are per team per game. These historical associations describe how the figures moved together.</p>
-      <div class="tablewrap" tabindex="0" role="region" aria-label="Historical positioning trends table">
-        <table aria-label="Historical associations per 10 ft of center-field depth">
+    <div class="wrap">
+      <section class="card park-card" aria-labelledby="park-heading">
+        <div class="section-head">
+          <div>
+            <h3 id="park-heading">Ballpark comparison</h3>
+            <p class="subtle">Proposed 170 ft / 35° rule · ballparks with at least 1,000 modeled balls</p>
+          </div>
+        </div>
+        <div class="park-picker">
+          <label for="park-select">Ballpark</label>
+          <select id="park-select" aria-describedby="park-sample"></select>
+        </div>
+        <p id="park-sample" class="helper" aria-live="polite"></p>
+        <table class="park-table" aria-label="Snapshot of the selected ballpark">
           <thead>
             <tr>
-              <th scope="col">Outcome</th>
-              <th scope="col">Within the same park</th>
-              <th scope="col">Accounting for park and season</th>
+              <th scope="col">Estimated change</th>
+              <th scope="col">Closest legal spot</th>
+              <th scope="col">Circle center</th>
             </tr>
           </thead>
-          <tbody id="history-results"></tbody>
+          <tbody id="park-results" aria-live="polite"></tbody>
         </table>
-      </div>
-    </details>
+      </section>
 
-    <!-- Expandable interpretation note -->
-    <section class="interpret-panel">
-      <button class="interpret-toggle" id="interpret-toggle" type="button"
-        aria-expanded="false" aria-controls="interpret-content">
-        <span>How to interpret results</span>
-        <span class="interpret-icon" aria-hidden="true">+</span>
-      </button>
-      <div class="interpret-content" id="interpret-content" aria-hidden="true">
-        <div class="interpret-inner">
-          <p>The catch model compares each legal start with where the outfielder actually stood across 772,176 eligible batted balls. The run model uses the base-out state and the mix of uncaught hits at similar landing distances. wOBA is weighted on-base average, and +0.005 is five wOBA points.</p>
-          <p>The closest legal spot uses the landing location after contact and gives the model’s low-end run estimate. Circle center gives the high-end estimate. The observed spot moves the player only as far as the rule requires, so it can fall outside that range.</p>
-          <p>Median hang time is 4.0 seconds across all rules. A shorter median route can coexist with longer routes on deep balls. The model holds the pitch and swing fixed, so modeled home-run and strikeout changes are zero.</p>
-          <p id="roster-note"></p>
-          <p>The run estimates use scoring through the third out. Final-play runs are missing when the last half-inning has no following half-inning.</p>
+      <details class="card history-card">
+        <summary>Historical positioning trends</summary>
+        <p class="subtle">The notebook compares outcomes associated with an additional 10 ft of center-field depth from 2016 through partial 2026. Counts are per team per game. These historical associations describe how the figures moved together.</p>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Historical positioning trends table">
+          <table aria-label="Historical associations per 10 ft of center-field depth">
+            <thead>
+              <tr>
+                <th scope="col">Outcome</th>
+                <th scope="col">Within the same park</th>
+                <th scope="col">Accounting for park and season</th>
+              </tr>
+            </thead>
+            <tbody id="history-results"></tbody>
+          </table>
         </div>
-      </div>
-    </section>
+      </details>
 
+      <!-- Expandable interpretation note -->
+      <section class="interpret-panel">
+        <button class="interpret-toggle" id="interpret-toggle" type="button"
+          aria-expanded="false" aria-controls="interpret-content">
+          <span>How to interpret results</span>
+          <span class="interpret-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="interpret-content" id="interpret-content" aria-hidden="true">
+          <div class="interpret-inner">
+            <p>The catch model compares each legal start with where the outfielder actually stood across 772,176 eligible batted balls. The run model uses the base-out state and the mix of uncaught hits at similar landing distances. wOBA is weighted on-base average, and +0.005 is five wOBA points.</p>
+            <p>The closest legal spot uses the landing location after contact and gives the model’s low-end run estimate. Circle center gives the high-end estimate. The observed spot moves the player only as far as the rule requires, so it can fall outside that range.</p>
+            <p>Median hang time is 4.0 seconds across all rules. A shorter median route can coexist with longer routes on deep balls. The model holds the pitch and swing fixed, so modeled home-run and strikeout changes are zero.</p>
+            <p id="roster-note"></p>
+            <p>The run estimates use scoring through the third out. Final-play runs are missing when the last half-inning has no following half-inning.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
   </main>
 
   <footer style="padding: 32px 24px 40px; text-align: center; color: #86868b; font-size: 14px;">
@@ -1897,31 +1772,6 @@
       `Those plays added ${roster.runs.toFixed(2)} runs per team per game before the gains on other plays offset part of the change. ` +
       "The notebook estimates the defensive opportunity and leaves the batting cost of any roster change unestimated.";
 
-    // Apply the dark appearance only while the controls are pinned.
-    const controlsSentinel = document.getElementById("controls-sentinel");
-    const scenarioControls = document.getElementById("scenario-controls");
-    let stickyUpdateScheduled = false;
-
-    function updateStickyControls() {
-      const navigation = document.querySelector(".top");
-      const navigationBottom = navigation.getBoundingClientRect().bottom;
-      const sentinelBottom = controlsSentinel.getBoundingClientRect().bottom;
-      scenarioControls.classList.toggle("is-stuck", sentinelBottom <= navigationBottom);
-      stickyUpdateScheduled = false;
-    }
-
-    function scheduleStickyUpdate() {
-      if (!stickyUpdateScheduled) {
-        stickyUpdateScheduled = true;
-        window.requestAnimationFrame(updateStickyControls);
-      }
-    }
-
-    window.addEventListener("scroll", scheduleStickyUpdate, { passive: true });
-    window.addEventListener("resize", scheduleStickyUpdate);
-    updateStickyControls();
-
-
     // Expand and collapse the interpretation note.
     const interpretToggle = document.getElementById("interpret-toggle");
     const interpretContent = document.getElementById("interpret-content");
@@ -2013,6 +1863,12 @@
       let inView = true;
       let isPlaying = false;
 
+      function updateVideoControl(playing) {
+        isPlaying = playing;
+        toggle.dataset.playing = String(playing);
+        toggle.setAttribute("aria-label", playing ? "Pause video" : "Play video");
+      }
+
       function syncPlayback() {
         if (wantsPlayback && inView && !document.hidden) {
           video.play().catch(() => {
@@ -2024,13 +1880,11 @@
       }
 
       video.addEventListener("playing", () => {
-        isPlaying = true;
+        updateVideoControl(true);
         video.classList.add("is-visible");
-        toggle.textContent = "Pause video";
       });
       video.addEventListener("pause", () => {
-        isPlaying = false;
-        toggle.textContent = "Play video";
+        updateVideoControl(false);
       });
       video.addEventListener("ended", () => {
         video.currentTime = loopStart;
