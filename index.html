@@ -2021,7 +2021,8 @@
       const media = document.getElementById("hero-media");
       const toggle = document.getElementById("hero-video-toggle");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const clip = { videoId: "4ax2w_YJLqM", startSeconds: 82, endSeconds: 117 };
+      const clip = { videoId: "4ax2w_YJLqM", startSeconds: 82 };
+      const clipEnd = 117;
       let wantsPlayback = !reducedMotion.matches;
       let inView = true;
       let loadingPlayer = false;
@@ -2052,7 +2053,6 @@
         if (rewinding || !canPlay()) return;
         rewinding = true;
         player.seekTo(clip.startSeconds, true);
-        player.playVideo();
       }
 
       function useStillImage() {
@@ -2074,8 +2074,7 @@
               playsinline: 1,
               rel: 0,
               origin: window.location.origin,
-              start: clip.startSeconds,
-              end: clip.endSeconds
+              start: clip.startSeconds
             },
             events: {
               onReady({ target }) {
@@ -2089,16 +2088,17 @@
                 clearInterval(loopTimer);
                 if (data === YT.PlayerState.PLAYING) {
                   media.classList.add("is-visible");
-                  // Seeking keeps the loaded video but clears YouTube's queued end time.
+                  // Rewind during playback so repeating the clip keeps the same player session.
                   loopTimer = setInterval(() => {
-                    if (player.getCurrentTime() >= clip.endSeconds) {
+                    if (player.getCurrentTime() >= clipEnd) {
                       rewindClip();
                     } else {
                       rewinding = false;
                     }
                   }, 100);
-                } else if (data === YT.PlayerState.ENDED) {
+                } else if (data === YT.PlayerState.ENDED && canPlay()) {
                   rewindClip();
+                  player.playVideo();
                 }
               },
               onAutoplayBlocked() {
