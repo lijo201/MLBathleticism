@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Outfield Impact Explorer</title>
+  <title>Athleticism Lab</title>
 
   <!-- =========================================
        CSS SECTION
@@ -1200,6 +1200,37 @@
       border-radius: 0;
     }
 
+    .park-card, .history-card { margin-top: 16px; }
+    .park-picker { display: grid; gap: 7px; max-width: 24rem; margin: 16px 0 6px; }
+    .park-picker label { font-size: 14px; font-weight: 650; }
+    .park-picker select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid #d2d2d7;
+      border-radius: 11px;
+      background: #fff;
+      color: #1d1d1f;
+      font: inherit;
+    }
+    .park-picker select:focus-visible { outline: 2px solid #bd1832; outline-offset: 3px; }
+    .park-table th, .park-table td { white-space: normal; border-color: #dedee3; }
+    .park-table tbody th { font-size: inherit; font-weight: 500; color: inherit; }
+    .park-table td, .history-card td { font-variant-numeric: tabular-nums; }
+    .history-card summary {
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .history-card .subtle { line-height: 1.5; }
+    #assumption-help { min-height: 2.5em; }
+    #scenario-controls.is-stuck #assumption-help { min-height: 0; }
+    @media (max-width: 520px) {
+      #scenario-controls .opt { padding-inline: 10px; }
+      .park-table th, .park-table td { padding-inline: 8px; }
+      .history-card th { white-space: normal; }
+    }
   </style>
 </head>
 
@@ -1289,6 +1320,7 @@
         <div class="options" id="assumptions">
           <button
             class="opt"
+            type="button"
             data-mode="best"
             aria-pressed="true"
           >
@@ -1297,6 +1329,16 @@
 
           <button
             class="opt"
+            type="button"
+            data-mode="observed"
+            aria-pressed="false"
+          >
+            Observed spot
+          </button>
+
+          <button
+            class="opt"
+            type="button"
             data-mode="middle"
             aria-pressed="false"
           >
@@ -1339,7 +1381,7 @@
         <span><i class="legend-dot"></i> Circle center</span>
         <span><i class="legend-ring"></i> Permitted starting area</span>
       </div>
-      <p class="field-note">Distances and angles are measured from second base. Circle radii: 5 ft in left and right field; 12 ft in center. Dots mark circle centers, not actual player positions. Field outline is schematic.</p>
+      <p class="field-note">Depth is measured from second base and angles are measured off straightaway center. The 5 ft circles mark the allowed zones in left and right field. The center-field circle has a 12 ft radius. The field outline is schematic.</p>
     </section>
 
     <!-- Overview heading -->
@@ -1401,7 +1443,7 @@
       <article class="card">
         <div class="section-head">
           <div>
-            <h3>Offensive outcomes</h3>
+            <h3>Play outcomes</h3>
 
             <p class="subtle">
               Estimated change per team, per game
@@ -1418,7 +1460,7 @@
       <article class="card">
         <div class="section-head">
           <div>
-            <h3>What this means</h3>
+            <h3>Scoring and movement</h3>
 
             <p class="subtle">
               A closer look at the selected scenario
@@ -1432,13 +1474,23 @@
         </div>
 
         <div class="row">
-          <span>Runs over 162 games*</span>
+          <span>Runs per team / game with the rule</span>
+          <strong id="season-rate"></strong>
+        </div>
+
+        <div class="row">
+          <span>Routes at least 20 ft longer</span>
+          <strong id="longer-routes"></strong>
+        </div>
+
+        <div class="row">
+          <span>Change over 162 games</span>
           <strong id="season"></strong>
         </div>
 
         <p class="helper">
-          *Runs per team per game multiplied by 162, using rounded values.
-          This is a scale illustration, not a season forecast.
+          The scoring estimate starts from a typical-season baseline of 4.45 runs per team per game.
+          The 162-game figure scales the rounded run change for context.
         </p>
       </article>
 
@@ -1457,7 +1509,7 @@
         </div>
       </div>
 
-      <div class="tablewrap">
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Scenario comparison table">
         <table>
           <thead>
             <tr>
@@ -1475,6 +1527,47 @@
       </div>
     </section>
 
+    <section class="card park-card" aria-labelledby="park-heading">
+      <div class="section-head">
+        <div>
+          <h3 id="park-heading">Ballpark comparison</h3>
+          <p class="subtle">Proposed 170 ft / 35° rule · ballparks with at least 1,000 modeled balls</p>
+        </div>
+      </div>
+      <div class="park-picker">
+        <label for="park-select">Ballpark</label>
+        <select id="park-select" aria-describedby="park-sample"></select>
+      </div>
+      <p id="park-sample" class="helper" aria-live="polite"></p>
+      <table class="park-table" aria-label="Snapshot of the selected ballpark">
+        <thead>
+          <tr>
+            <th scope="col">Estimated change</th>
+            <th scope="col">Closest legal spot</th>
+            <th scope="col">Circle center</th>
+          </tr>
+        </thead>
+        <tbody id="park-results" aria-live="polite"></tbody>
+      </table>
+    </section>
+
+    <details class="card history-card">
+      <summary>Historical positioning trends</summary>
+      <p class="subtle">The notebook compares outcomes associated with an additional 10 ft of center-field depth from 2016 through partial 2026. Counts are per team per game. These historical associations describe how the figures moved together.</p>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Historical positioning trends table">
+        <table aria-label="Historical associations per 10 ft of center-field depth">
+          <thead>
+            <tr>
+              <th scope="col">Outcome</th>
+              <th scope="col">Within the same park</th>
+              <th scope="col">Accounting for park and season</th>
+            </tr>
+          </thead>
+          <tbody id="history-results"></tbody>
+        </table>
+      </div>
+    </details>
+
     <!-- Expandable interpretation note -->
     <section class="interpret-panel">
       <button class="interpret-toggle" id="interpret-toggle" type="button"
@@ -1484,13 +1577,11 @@
       </button>
       <div class="interpret-content" id="interpret-content" aria-hidden="true">
         <div class="interpret-inner">
-          <p>The closest legal spot uses the ball’s observed landing location,
-          which is unknown before the pitch; it is an optimistic benchmark.
-          Circle center is one specified pre-pitch position. They are modeling
-          assumptions, not guaranteed bounds on team behavior. The pitch and
-          swing remain unchanged. Home-run and strikeout changes are held at
-          zero in these scenarios. Distance is a movement measure, not a direct
-          measure of athletic ability.</p>
+          <p>The catch model compares each legal start with where the outfielder actually stood across 772,176 eligible batted balls. The run model uses the base-out state and the mix of uncaught hits at similar landing distances. wOBA is weighted on-base average, and +0.005 is five wOBA points.</p>
+          <p>The closest legal spot uses the landing location after contact and gives the model’s low-end run estimate. Circle center gives the high-end estimate. The observed spot moves the player only as far as the rule requires, so it can fall outside that range.</p>
+          <p>Median hang time is 4.0 seconds across all rules. A shorter median route can coexist with longer routes on deep balls. The model holds the pitch and swing fixed, so modeled home-run and strikeout changes are zero.</p>
+          <p id="roster-note"></p>
+          <p>The run estimates use scoring through the third out. Final-play runs are missing when the last half-inning has no following half-inning.</p>
         </div>
       </div>
     </section>
@@ -1512,111 +1603,58 @@
     // 1. PRECOMPUTED SCENARIO DATA
     // -----------------------------------------
 
+    // Saved results from scorecard_results_v2.ipynb (catch summary and final scorecard).
     const data = [
-      {
-        id: "160/35",
-
-        best: {
-          catch: -1.77,
-          runs: 0.41,
-          woba: 0.014,
-          singles: -0.42,
-          doubles: 0.61,
-          triples: 0.08,
-          outs: -0.27,
-          dist: -31
-        },
-
-        middle: {
-          catch: -5.97,
-          runs: 1.01,
-          woba: 0.033,
-          singles: -0.20,
-          doubles: 1.00,
-          triples: 0.12,
-          outs: -0.92,
-          dist: -23
-        }
-      },
-
-      {
-        id: "170/35",
-
-        best: {
-          catch: -0.17,
-          runs: 0.15,
-          woba: 0.005,
-          singles: -0.39,
-          doubles: 0.37,
-          triples: 0.05,
-          outs: -0.03,
-          dist: -25
-        },
-
-        middle: {
-          catch: -4.08,
-          runs: 0.71,
-          woba: 0.023,
-          singles: -0.19,
-          doubles: 0.73,
-          triples: 0.09,
-          outs: -0.63,
-          dist: -17
-        }
-      },
-
-      {
-        id: "180/35",
-
-        best: {
-          catch: 0.80,
-          runs: -0.02,
-          woba: -0.001,
-          singles: -0.32,
-          doubles: 0.17,
-          triples: 0.02,
-          outs: 0.12,
-          dist: -19
-        },
-
-        middle: {
-          catch: -2.81,
-          runs: 0.49,
-          woba: 0.016,
-          singles: -0.14,
-          doubles: 0.51,
-          triples: 0.06,
-          outs: -0.43,
-          dist: -11
-        }
-      },
-
-      {
-        id: "170/30",
-
-        best: {
-          catch: 1.76,
-          runs: -0.14,
-          woba: -0.005,
-          singles: -0.43,
-          doubles: 0.14,
-          triples: 0.02,
-          outs: 0.27,
-          dist: -22
-        },
-
-        middle: {
-          catch: -2.08,
-          runs: 0.40,
-          woba: 0.013,
-          singles: -0.24,
-          doubles: 0.49,
-          triples: 0.06,
-          outs: -0.32,
-          dist: -15
-        }
-      }
+      {"id": "170/35", "best": {"catch": -0.17, "runs": 0.15, "woba": 0.005, "season": 4.6, "outs": -0.03, "singles": -0.39, "doubles": 0.37, "triples": 0.05, "dist": -25, "longer": 14}, "observed": {"catch": -3.03, "runs": 0.54, "woba": 0.018, "season": 4.99, "outs": -0.47, "singles": -0.18, "doubles": 0.57, "triples": 0.07, "dist": -14, "longer": 16}, "middle": {"catch": -4.08, "runs": 0.71, "woba": 0.023, "season": 5.16, "outs": -0.63, "singles": -0.19, "doubles": 0.73, "triples": 0.09, "dist": -17, "longer": 21}},
+      {"id": "180/35", "best": {"catch": 0.8, "runs": -0.02, "woba": -0.001, "season": 4.43, "outs": 0.12, "singles": -0.32, "doubles": 0.17, "triples": 0.02, "dist": -19, "longer": 11}, "observed": {"catch": -2.11, "runs": 0.38, "woba": 0.012, "season": 4.83, "outs": -0.32, "singles": -0.12, "doubles": 0.4, "triples": 0.05, "dist": -8, "longer": 13}, "middle": {"catch": -2.81, "runs": 0.49, "woba": 0.016, "season": 4.94, "outs": -0.43, "singles": -0.14, "doubles": 0.51, "triples": 0.06, "dist": -11, "longer": 17}},
+      {"id": "160/35", "best": {"catch": -1.77, "runs": 0.42, "woba": 0.014, "season": 4.87, "outs": -0.27, "singles": -0.42, "doubles": 0.61, "triples": 0.08, "dist": -31, "longer": 18}, "observed": {"catch": -4.54, "runs": 0.79, "woba": 0.026, "season": 5.24, "outs": -0.7, "singles": -0.2, "doubles": 0.8, "triples": 0.1, "dist": -19, "longer": 20}, "middle": {"catch": -5.97, "runs": 1.01, "woba": 0.033, "season": 5.46, "outs": -0.92, "singles": -0.2, "doubles": 1.0, "triples": 0.12, "dist": -23, "longer": 24}},
+      {"id": "170/30", "best": {"catch": 1.76, "runs": -0.14, "woba": -0.005, "season": 4.31, "outs": 0.27, "singles": -0.43, "doubles": 0.14, "triples": 0.02, "dist": -22, "longer": 8}, "observed": {"catch": -1.21, "runs": 0.26, "woba": 0.008, "season": 4.71, "outs": -0.19, "singles": -0.2, "doubles": 0.34, "triples": 0.04, "dist": -11, "longer": 9}, "middle": {"catch": -2.08, "runs": 0.4, "woba": 0.013, "season": 4.85, "outs": -0.32, "singles": -0.24, "doubles": 0.49, "triples": 0.06, "dist": -15, "longer": 15}}
     ];
+    const parks = [
+      {"name": "Coors Field", "plays": 26704, "best": {"runs": 0.499, "xbh": 0.772, "woba": 0.015}, "middle": {"runs": 1.122, "xbh": 1.223, "woba": 0.034}},
+      {"name": "Kauffman Stadium", "plays": 27498, "best": {"runs": 0.241, "xbh": 0.557, "woba": 0.009}, "middle": {"runs": 0.874, "xbh": 1.016, "woba": 0.029}},
+      {"name": "Globe Life Park in Arlington", "plays": 10050, "best": {"runs": 0.28, "xbh": 0.514, "woba": 0.008}, "middle": {"runs": 0.865, "xbh": 0.934, "woba": 0.027}},
+      {"name": "Turner Field", "plays": 2390, "best": {"runs": 0.191, "xbh": 0.442, "woba": 0.007}, "middle": {"runs": 0.864, "xbh": 0.899, "woba": 0.027}},
+      {"name": "Sutter Health Park", "plays": 5135, "best": {"runs": 0.207, "xbh": 0.519, "woba": 0.004}, "middle": {"runs": 0.842, "xbh": 0.962, "woba": 0.024}},
+      {"name": "Chase Field", "plays": 25934, "best": {"runs": 0.26, "xbh": 0.518, "woba": 0.008}, "middle": {"runs": 0.831, "xbh": 0.947, "woba": 0.027}},
+      {"name": "Oriole Park at Camden Yards", "plays": 26359, "best": {"runs": 0.276, "xbh": 0.485, "woba": 0.008}, "middle": {"runs": 0.831, "xbh": 0.893, "woba": 0.027}},
+      {"name": "Busch Stadium", "plays": 26057, "best": {"runs": 0.235, "xbh": 0.528, "woba": 0.008}, "middle": {"runs": 0.809, "xbh": 0.946, "woba": 0.027}},
+      {"name": "Target Field", "plays": 26801, "best": {"runs": 0.171, "xbh": 0.442, "woba": 0.005}, "middle": {"runs": 0.786, "xbh": 0.891, "woba": 0.025}},
+      {"name": "Angel Stadium", "plays": 25426, "best": {"runs": 0.227, "xbh": 0.488, "woba": 0.007}, "middle": {"runs": 0.773, "xbh": 0.891, "woba": 0.025}},
+      {"name": "Globe Life Field", "plays": 16245, "best": {"runs": 0.187, "xbh": 0.46, "woba": 0.006}, "middle": {"runs": 0.766, "xbh": 0.897, "woba": 0.025}},
+      {"name": "PNC Park", "plays": 25851, "best": {"runs": 0.183, "xbh": 0.468, "woba": 0.006}, "middle": {"runs": 0.761, "xbh": 0.873, "woba": 0.024}},
+      {"name": "Comerica Park", "plays": 27081, "best": {"runs": 0.146, "xbh": 0.441, "woba": 0.005}, "middle": {"runs": 0.757, "xbh": 0.883, "woba": 0.025}},
+      {"name": "loanDepot park", "plays": 24939, "best": {"runs": 0.206, "xbh": 0.427, "woba": 0.007}, "middle": {"runs": 0.744, "xbh": 0.823, "woba": 0.025}},
+      {"name": "Truist Park", "plays": 22918, "best": {"runs": 0.17, "xbh": 0.479, "woba": 0.006}, "middle": {"runs": 0.738, "xbh": 0.886, "woba": 0.024}},
+      {"name": "Oakland Coliseum", "plays": 21434, "best": {"runs": 0.16, "xbh": 0.45, "woba": 0.006}, "middle": {"runs": 0.736, "xbh": 0.87, "woba": 0.025}},
+      {"name": "George M. Steinbrenner Field", "plays": 2435, "best": {"runs": 0.129, "xbh": 0.353, "woba": 0.002}, "middle": {"runs": 0.708, "xbh": 0.767, "woba": 0.022}},
+      {"name": "Nationals Park", "plays": 26203, "best": {"runs": 0.146, "xbh": 0.408, "woba": 0.004}, "middle": {"runs": 0.702, "xbh": 0.805, "woba": 0.023}},
+      {"name": "Citi Field", "plays": 24830, "best": {"runs": 0.126, "xbh": 0.379, "woba": 0.004}, "middle": {"runs": 0.683, "xbh": 0.791, "woba": 0.023}},
+      {"name": "Oracle Park", "plays": 26027, "best": {"runs": 0.08, "xbh": 0.371, "woba": 0.003}, "middle": {"runs": 0.675, "xbh": 0.8, "woba": 0.022}},
+      {"name": "Rogers Centre", "plays": 23506, "best": {"runs": 0.122, "xbh": 0.384, "woba": 0.004}, "middle": {"runs": 0.672, "xbh": 0.789, "woba": 0.023}},
+      {"name": "Tropicana Field", "plays": 22012, "best": {"runs": 0.142, "xbh": 0.395, "woba": 0.004}, "middle": {"runs": 0.665, "xbh": 0.782, "woba": 0.022}},
+      {"name": "Petco Park", "plays": 24302, "best": {"runs": 0.155, "xbh": 0.419, "woba": 0.006}, "middle": {"runs": 0.654, "xbh": 0.78, "woba": 0.022}},
+      {"name": "Daikin Park", "plays": 24478, "best": {"runs": 0.107, "xbh": 0.336, "woba": 0.004}, "middle": {"runs": 0.65, "xbh": 0.732, "woba": 0.022}},
+      {"name": "UNIQLO Field at Dodger Stadium", "plays": 25047, "best": {"runs": 0.134, "xbh": 0.389, "woba": 0.004}, "middle": {"runs": 0.646, "xbh": 0.763, "woba": 0.022}},
+      {"name": "Yankee Stadium", "plays": 24227, "best": {"runs": 0.095, "xbh": 0.348, "woba": 0.004}, "middle": {"runs": 0.642, "xbh": 0.747, "woba": 0.022}},
+      {"name": "Fenway Park", "plays": 26237, "best": {"runs": 0.037, "xbh": 0.302, "woba": 0.001}, "middle": {"runs": 0.619, "xbh": 0.707, "woba": 0.019}},
+      {"name": "Citizens Bank Park", "plays": 24875, "best": {"runs": 0.061, "xbh": 0.282, "woba": 0.001}, "middle": {"runs": 0.608, "xbh": 0.674, "woba": 0.019}},
+      {"name": "American Family Field", "plays": 23982, "best": {"runs": 0.123, "xbh": 0.361, "woba": 0.004}, "middle": {"runs": 0.603, "xbh": 0.711, "woba": 0.02}},
+      {"name": "Progressive Field", "plays": 25471, "best": {"runs": 0.067, "xbh": 0.314, "woba": 0.003}, "middle": {"runs": 0.586, "xbh": 0.685, "woba": 0.02}},
+      {"name": "Rate Field", "plays": 25548, "best": {"runs": 0.03, "xbh": 0.303, "woba": 0.002}, "middle": {"runs": 0.579, "xbh": 0.688, "woba": 0.019}},
+      {"name": "Wrigley Field", "plays": 25087, "best": {"runs": 0.067, "xbh": 0.364, "woba": 0.003}, "middle": {"runs": 0.57, "xbh": 0.723, "woba": 0.02}},
+      {"name": "T-Mobile Park", "plays": 24689, "best": {"runs": 0.071, "xbh": 0.326, "woba": 0.003}, "middle": {"runs": 0.566, "xbh": 0.68, "woba": 0.02}},
+      {"name": "Sahlen Field", "plays": 1501, "best": {"runs": 0.121, "xbh": 0.321, "woba": 0.005}, "middle": {"runs": 0.559, "xbh": 0.645, "woba": 0.019}},
+      {"name": "Great American Ball Park", "plays": 25157, "best": {"runs": 0.002, "xbh": 0.264, "woba": 0.0}, "middle": {"runs": 0.55, "xbh": 0.645, "woba": 0.018}}
+    ];
+    const history = [
+      ["Runs", -0.006, -0.032],
+      ["Doubles and triples", -0.138, -0.094],
+      ["Home runs", 0.001, 0.006],
+      ["Strikeouts", 0.317, 0.053],
+      ["wOBA", -0.003, -0.002]
+    ];
+    const roster = {"share": 14, "runs": 0.72};
 
     // -----------------------------------------
     // 2. DEFAULT DASHBOARD SELECTIONS
@@ -1624,6 +1662,11 @@
 
     let current = "170/35";
     let mode = "best";
+    const assumptionHelp = {
+      best: "Uses the legal point closest to where the ball landed after contact.",
+      observed: "Keeps the actual start if legal. Otherwise, moves it to the nearest point on the circle.",
+      middle: "Starts the outfielder at the center of the permitted circle."
+    };
 
     // Short helper for selecting an HTML element
     const $ = (selector) => document.querySelector(selector);
@@ -1686,39 +1729,14 @@
       const values = selected[mode];
       renderField(current);
 
-      // Create the scenario buttons
-      $("#scenarios").innerHTML = data
-        .map((item) => {
-          const isSelected = item.id === current;
-
-          return `
-            <button
-              class="opt"
-              data-id="${item.id}"
-              aria-pressed="${isSelected}"
-            >
-              ${label(item.id)}
-            </button>
-          `;
-        })
-        .join("");
-
-      // Update the active starting-position button
+      document.querySelectorAll("#scenarios button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.id === current));
+      });
       document.querySelectorAll("#assumptions button").forEach((button) => {
-        const isSelected = button.dataset.mode === mode;
-        button.setAttribute("aria-pressed", isSelected);
+        button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
       });
 
-      // Explain the selected starting-position assumption
-      if (mode === "best") {
-        $("#assumption-help").textContent =
-          "Closest legal point to the observed landing spot; known only after the hit.";
-      } else {
-        $("#assumption-help").textContent =
-          "The outfielder starts at the center of the permitted circle.";
-      }
-
-      // Show the selected scenario and assumption
+      $("#assumption-help").textContent = assumptionHelp[mode];
 
       // Update the three main metrics
       $("#catch").innerHTML =
@@ -1734,18 +1752,22 @@
       $("#woba").textContent =
         sign(values.woba, 3);
 
+      $("#season-rate").textContent = values.season.toFixed(2);
+      $("#longer-routes").textContent = values.longer + "%";
       $("#season").textContent =
         sign(values.runs * 162, 1);
 
-      // Create the offensive-outcome rows
-      const offensiveOutcomes = [
+      const playOutcomes = [
         ["Outs", values.outs],
         ["Singles", values.singles],
         ["Doubles", values.doubles],
-        ["Triples", values.triples]
+        ["Triples", values.triples],
+        ["Extra-base hits (2B + 3B)", values.doubles + values.triples],
+        ["Home runs", 0],
+        ["Strikeouts", 0]
       ];
 
-      $("#offense").innerHTML = offensiveOutcomes
+      $("#offense").innerHTML = playOutcomes
         .map(([name, value]) => {
           return `
             <div class="row">
@@ -1782,11 +1804,33 @@
         .join("");
     }
 
+    function renderPark() {
+      const park = parks[Number($("#park-select").value)];
+      $("#park-sample").textContent =
+        park.plays.toLocaleString("en-US") + " modeled batted balls";
+
+      const metrics = [
+        ["Runs per team / game", "runs", 2],
+        ["Extra-base hits per team / game", "xbh", 2],
+        ["wOBA", "woba", 3]
+      ];
+      $("#park-results").innerHTML = metrics.map(([heading, key, decimals]) => `
+        <tr>
+          <th scope="row">${heading}</th>
+          <td>${sign(park.best[key], decimals)}</td>
+          <td>${sign(park.middle[key], decimals)}</td>
+        </tr>
+      `).join("");
+    }
+
     // -----------------------------------------
     // 4. BUTTON INTERACTIONS
     // -----------------------------------------
 
-    // Change the positioning scenario
+    $("#scenarios").innerHTML = data.map(({ id }) => `
+      <button type="button" class="opt" data-id="${id}">${label(id)}</button>
+    `).join("");
+
     $("#scenarios").addEventListener("click", (event) => {
       const button = event.target.closest("button[data-id]");
 
@@ -1805,6 +1849,20 @@
         render();
       }
     });
+
+    const parkSelect = $("#park-select");
+    parkSelect.replaceChildren(...parks.map((park, index) => new Option(park.name, index)));
+    parkSelect.addEventListener("change", renderPark);
+    renderPark();
+
+    $("#history-results").innerHTML = history.map(([outcome, park, parkAndSeason]) => `
+      <tr><th scope="row">${outcome}</th><td>${sign(park, 3)}</td><td>${sign(parkAndSeason, 3)}</td></tr>
+    `).join("");
+
+    $("#roster-note").textContent =
+      `Under the proposed rule at the closest legal spot, ${roster.share}% of measured routes were at least 20 ft longer. ` +
+      `Those plays added ${roster.runs.toFixed(2)} runs per team per game before the gains on other plays offset part of the change. ` +
+      "The notebook estimates the defensive opportunity and leaves the batting cost of any roster change unestimated.";
 
     // Apply the dark appearance only while the controls are pinned.
     const controlsSentinel = document.getElementById("controls-sentinel");
@@ -1901,7 +1959,7 @@
         });
       }, { threshold: 0, rootMargin: "0px 0px -5% 0px" });
 
-      document.querySelectorAll(".field-card, .metrics > .card, .detail > .card, .comparison, .interpret-panel")
+      document.querySelectorAll(".field-card, .metrics > .card, .detail > .card, .comparison, .park-card, .history-card, .interpret-panel")
         .forEach((card) => {
           if (card.getBoundingClientRect().top >= window.innerHeight) {
             card.classList.add("scroll-reveal");
