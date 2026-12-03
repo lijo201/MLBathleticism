@@ -2027,12 +2027,18 @@
       let loadingPlayer = false;
       let player;
       let clipLoaded = false;
+      let loopTimer;
+      let rewinding = false;
+
+      function canPlay() {
+        return wantsPlayback && inView && !document.hidden;
+      }
 
       function syncPlayback() {
         toggle.textContent = wantsPlayback ? "Pause video" : "Play video";
         if (!player) return;
 
-        if (!wantsPlayback || !inView || document.hidden) {
+        if (!canPlay()) {
           player.pauseVideo();
         } else if (clipLoaded) {
           player.playVideo();
@@ -2042,7 +2048,15 @@
         }
       }
 
+      function rewindClip() {
+        if (rewinding || !canPlay()) return;
+        rewinding = true;
+        player.seekTo(clip.startSeconds, true);
+        player.playVideo();
+      }
+
       function useStillImage() {
+        clearInterval(loopTimer);
         toggle.hidden = true;
         media.classList.remove("is-visible");
         player?.destroy();
@@ -2072,11 +2086,19 @@
                 syncPlayback();
               },
               onStateChange({ data }) {
+                clearInterval(loopTimer);
                 if (data === YT.PlayerState.PLAYING) {
                   media.classList.add("is-visible");
+                  // Seeking keeps the loaded video but clears YouTube's queued end time.
+                  loopTimer = setInterval(() => {
+                    if (player.getCurrentTime() >= clip.endSeconds) {
+                      rewindClip();
+                    } else {
+                      rewinding = false;
+                    }
+                  }, 100);
                 } else if (data === YT.PlayerState.ENDED) {
-                  clipLoaded = false;
-                  syncPlayback();
+                  rewindClip();
                 }
               },
               onAutoplayBlocked() {
