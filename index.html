@@ -1105,28 +1105,60 @@
       border: 0;
       background: #dcdce1;
     }
+    .park-section {
+      max-width: 940px;
+      margin-inline: auto;
+      text-align: center;
+    }
+    .park-heading { margin-bottom: clamp(20px, 3vw, 30px); }
+    .park-heading h2 {
+      margin: 0 0 7px;
+      font-size: clamp(28px, 3.2vw, 40px);
+      letter-spacing: normal;
+    }
+    .card.park-card {
+      background: #f7f8fa;
+      border: 1px solid #e8e9ee;
+    }
     .park-tabs {
-      display: flex;
-      gap: 12px;
-      margin: 18px 0;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: min(100%, 22rem);
+      margin: 0 auto clamp(20px, 3vw, 28px);
       border-bottom: 1px solid #dedee3;
     }
+    .park-tabs::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 50%;
+      height: 2px;
+      background: #041e42;
+      transform: translateX(0);
+      transition: transform 300ms cubic-bezier(.22, 1, .36, 1);
+      pointer-events: none;
+    }
+    .park-tabs[data-active-tab="1"]::after { transform: translateX(100%); }
+    @media (prefers-reduced-motion: reduce) {
+      .park-tabs::after { transition: none; }
+    }
     .park-tab {
-      margin-bottom: -1px;
-      padding: 10px 4px 12px;
+      min-height: 44px;
+      padding: 8px 6px 12px;
       border: 0;
-      border-bottom: 2px solid transparent;
       background: transparent;
       color: #65656d;
       font-size: 14px;
       font-weight: 650;
-      text-align: left;
+      text-align: center;
     }
-    .park-tab[aria-selected="true"] { color: #041e42; border-bottom-color: #041e42; }
+    .park-tab[aria-selected="true"] { color: #041e42; }
     .park-tab:focus-visible,
     .park-picker select:focus-visible { outline: 2px solid #041e42; outline-offset: 2px; }
     .park-picker { display: grid; gap: 7px; min-width: 0; margin-bottom: 6px; }
-    #park-overview-panel .park-picker { max-width: 24rem; }
+    #park-overview-panel .park-picker { max-width: 24rem; margin-inline: auto; }
     .park-picker label { font-size: 14px; font-weight: 650; }
     .park-select-field { position: relative; display: block; min-width: 0; }
     .park-select-field::after {
@@ -1137,7 +1169,7 @@
       width: 7px;
       height: 7px;
       margin-top: -5px;
-      border: solid #041e42;
+      border: solid #0066cc;
       border-width: 0 1.5px 1.5px 0;
       transform: rotate(45deg);
       pointer-events: none;
@@ -1154,26 +1186,57 @@
       font: inherit;
       text-overflow: ellipsis;
     }
+    #park-compare-panel { --park-column-gap: clamp(10px, 2vw, 20px); }
     .park-compare-pickers {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(10px, 2vw, 20px);
-      margin-bottom: 12px;
+      gap: var(--park-column-gap);
+      max-width: 44rem;
+      margin: 0 auto 12px;
     }
     .park-compare-pickers .helper { margin: 0; }
-    .park-table th, .park-table td { white-space: normal; border-color: #dedee3; }
+    .park-table { max-width: 44rem; margin-inline: auto; }
+    #park-overview-panel .park-table { margin-top: 18px; }
+    .park-table th, .park-table td {
+      white-space: normal;
+      border-color: #dedee3;
+      text-align: center;
+    }
     .park-table tbody th { font-size: inherit; font-weight: 500; color: inherit; }
     .park-table td { font-variant-numeric: tabular-nums; }
     .park-compare-table { table-layout: fixed; }
-    .park-compare-table thead th:first-child { width: 41%; }
-    .park-compare-table thead th { overflow-wrap: anywhere; }
+    .park-compare-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
     .park-compare-table tbody .park-assumption {
       color: #041e42;
-      font-size: 13px;
+      font-size: 16px;
       font-weight: 700;
-      padding-top: 20px;
+      border-top: 1px solid #dedee3;
+      border-bottom: 0;
+      padding: 18px 8px 10px;
     }
-    .park-compare-table tbody th, .park-compare-table tbody td { padding-block: 12px; }
+    .park-compare-table tbody .park-metric-label {
+      color: #65656d;
+      font-size: 13px;
+      border: 0;
+      padding: 8px 8px 2px;
+    }
+    .park-compare-table td,
+    .park-compare-table tbody tr:last-child td {
+      width: 50%;
+      padding: 0 8px 12px;
+      border: 0;
+      font-size: clamp(18px, 2vw, 23px);
+      font-weight: 650;
+    }
+    .park-compare-table td:first-child { padding-inline-end: calc(8px + var(--park-column-gap) / 2); }
+    .park-compare-table td:last-child { padding-inline-start: calc(8px + var(--park-column-gap) / 2); }
     @media (min-width: 960px) {
       #assumption-help { min-height: 3lh; }
     }
@@ -1492,66 +1555,65 @@
 
     <div class="wrap">
       <hr class="dashboard-divider">
-      <section class="card park-card" aria-labelledby="park-heading">
-        <div class="section-head">
-          <div>
-            <h3 id="park-heading">Ballpark comparison</h3>
-            <p class="subtle">Proposed 170 ft / 35° rule · ballparks with at least 1,000 modeled balls</p>
+      <section class="park-section" aria-labelledby="park-heading">
+        <div class="park-heading">
+          <h2 id="park-heading">Ballpark Comparison</h2>
+          <p class="subtle">Proposed 170 ft / 35° rule · ballparks with at least 1,000 modeled balls</p>
+        </div>
+        <div class="card park-card">
+          <div class="park-tabs" role="tablist" aria-label="Ballpark views" id="park-tabs">
+            <button class="park-tab" type="button" role="tab" id="park-overview-tab"
+              aria-selected="true" aria-controls="park-overview-panel">Park overview</button>
+            <button class="park-tab" type="button" role="tab" id="park-compare-tab"
+              aria-selected="false" aria-controls="park-compare-panel" tabindex="-1">Compare two parks</button>
           </div>
-        </div>
-        <div class="park-tabs" role="tablist" aria-label="Ballpark views" id="park-tabs">
-          <button class="park-tab" type="button" role="tab" id="park-overview-tab"
-            aria-selected="true" aria-controls="park-overview-panel">Park overview</button>
-          <button class="park-tab" type="button" role="tab" id="park-compare-tab"
-            aria-selected="false" aria-controls="park-compare-panel" tabindex="-1">Compare two parks</button>
-        </div>
-        <div id="park-overview-panel" role="tabpanel" aria-labelledby="park-overview-tab">
-          <div class="park-picker">
-            <label for="park-select">Ballpark</label>
-            <span class="park-select-field">
-              <select id="park-select" aria-describedby="park-sample"></select>
-            </span>
-          </div>
-          <p id="park-sample" class="helper" aria-live="polite"></p>
-          <table class="park-table" aria-label="Snapshot of the selected ballpark">
-            <thead>
-              <tr>
-                <th scope="col">Estimated change</th>
-                <th scope="col">Closest legal spot</th>
-                <th scope="col">Circle center</th>
-              </tr>
-            </thead>
-            <tbody id="park-results" aria-live="polite"></tbody>
-          </table>
-        </div>
-        <div id="park-compare-panel" role="tabpanel" aria-labelledby="park-compare-tab" hidden>
-          <div class="park-compare-pickers">
+          <div id="park-overview-panel" role="tabpanel" aria-labelledby="park-overview-tab">
             <div class="park-picker">
-              <label for="park-compare-first">First ballpark</label>
+              <label for="park-select">Ballpark</label>
               <span class="park-select-field">
-                <select id="park-compare-first" aria-describedby="park-compare-first-sample"></select>
+                <select id="park-select" aria-describedby="park-sample"></select>
               </span>
-              <p id="park-compare-first-sample" class="helper"></p>
             </div>
-            <div class="park-picker">
-              <label for="park-compare-second">Second ballpark</label>
-              <span class="park-select-field">
-                <select id="park-compare-second" aria-describedby="park-compare-second-sample"></select>
-              </span>
-              <p id="park-compare-second-sample" class="helper"></p>
-            </div>
+            <p id="park-sample" class="helper" aria-live="polite"></p>
+            <table class="park-table" aria-label="Snapshot of the selected ballpark">
+              <thead>
+                <tr>
+                  <th scope="col">Estimated change</th>
+                  <th scope="col">Closest legal spot</th>
+                  <th scope="col">Circle center</th>
+                </tr>
+              </thead>
+              <tbody id="park-results" aria-live="polite"></tbody>
+            </table>
           </div>
-          <table class="park-table park-compare-table" aria-label="Estimated changes for both selected ballparks">
-            <thead>
-              <tr>
-                <th scope="col">Estimated change</th>
-                <th scope="col" id="park-compare-first-name"></th>
-                <th scope="col" id="park-compare-second-name"></th>
-              </tr>
-            </thead>
-            <tbody id="park-compare-best" aria-live="polite"></tbody>
-            <tbody id="park-compare-middle" aria-live="polite"></tbody>
-          </table>
+          <div id="park-compare-panel" role="tabpanel" aria-labelledby="park-compare-tab" hidden>
+            <div class="park-compare-pickers">
+              <div class="park-picker">
+                <label for="park-compare-first">First ballpark</label>
+                <span class="park-select-field">
+                  <select id="park-compare-first" aria-describedby="park-compare-first-sample"></select>
+                </span>
+                <p id="park-compare-first-sample" class="helper"></p>
+              </div>
+              <div class="park-picker">
+                <label for="park-compare-second">Second ballpark</label>
+                <span class="park-select-field">
+                  <select id="park-compare-second" aria-describedby="park-compare-second-sample"></select>
+                </span>
+                <p id="park-compare-second-sample" class="helper"></p>
+              </div>
+            </div>
+            <table class="park-table park-compare-table" aria-label="Estimated changes for both selected ballparks">
+              <thead>
+                <tr>
+                  <th scope="col" id="park-compare-first-name"></th>
+                  <th scope="col" id="park-compare-second-name"></th>
+                </tr>
+              </thead>
+              <tbody id="park-compare-best" aria-live="polite"></tbody>
+              <tbody id="park-compare-middle" aria-live="polite"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -1820,14 +1882,14 @@
       });
 
       for (const [assumption, heading] of [["best", "Closest legal spot"], ["middle", "Circle center"]]) {
+        const groupId = `park-assumption-${assumption}`;
         $(`#park-compare-${assumption}`).innerHTML =
-          `<tr><th class="park-assumption" scope="rowgroup" colspan="3">${heading}</th></tr>` +
-          parkMetrics.map(([label, key, decimals]) => `
-            <tr>
-              <th scope="row">${label}</th>
-              ${selectedParks.map(park => `<td>${sign(park[assumption][key], decimals)}</td>`).join("")}
-            </tr>
-          `).join("");
+          `<tr><th id="${groupId}" class="park-assumption" scope="rowgroup" colspan="2">${heading}</th></tr>` +
+          parkMetrics.map(([label, key, decimals]) => {
+            const metricId = `${groupId}-${key}`;
+            return `<tr><th id="${metricId}" class="park-metric-label" colspan="2">${label}</th></tr>
+              <tr>${selectedParks.map((park, index) => `<td headers="${compareParkSelects[index].id}-name ${groupId} ${metricId}">${sign(park[assumption][key], decimals)}</td>`).join("")}</tr>`;
+          }).join("");
       }
     }
 
@@ -1872,8 +1934,10 @@
     renderPark();
     renderParkComparison();
 
-    const parkTabs = Array.from($("#park-tabs").querySelectorAll('[role="tab"]'));
+    const parkTabList = $("#park-tabs");
+    const parkTabs = Array.from(parkTabList.querySelectorAll('[role="tab"]'));
     function selectParkTab(index) {
+      parkTabList.dataset.activeTab = String(index);
       parkTabs.forEach((tab, tabIndex) => {
         const active = tabIndex === index;
         tab.setAttribute("aria-selected", String(active));
@@ -1882,7 +1946,7 @@
       });
     }
     parkTabs.forEach((tab, index) => tab.addEventListener("click", () => selectParkTab(index)));
-    $("#park-tabs").addEventListener("keydown", event => {
+    parkTabList.addEventListener("keydown", event => {
       let nextIndex;
       if (event.key === "Home") {
         nextIndex = 0;
