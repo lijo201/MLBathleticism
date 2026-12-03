@@ -291,6 +291,14 @@
       gap: 8px;
     }
 
+    @supports (grid-template-rows: subgrid) {
+      .metric {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+      }
+    }
+
     .metrics > .metric { padding: clamp(16px, 2vw, 24px); }
 
     .metric-title {
@@ -340,7 +348,116 @@
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
       gap: 16px;
+      margin-top: clamp(26px, 3.3cqw, 40px);
+    }
+
+    .outcome-chart {
+      --outcome-columns: minmax(3.3rem, .48fr) minmax(0, 1fr) minmax(3.25rem, auto);
       margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .outcome-axis,
+    .outcome-row {
+      display: grid;
+      grid-template-columns: var(--outcome-columns);
+      align-items: center;
+      column-gap: clamp(8px, 1.4cqw, 16px);
+    }
+
+    .outcome-axis {
+      color: #606068;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      padding-bottom: 5px;
+    }
+
+    .outcome-ticks {
+      grid-column: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+    }
+
+    .outcome-ticks span:first-child { text-align: left; }
+    .outcome-ticks span:last-child { text-align: right; }
+    .outcome-row { min-height: 38px; }
+    .outcome-row > span:first-child { color: #53535a; font-weight: 600; }
+
+    .outcome-track {
+      position: relative;
+      height: 100%;
+      background: linear-gradient(#c7c7cf, #c7c7cf) center / 1px 100% no-repeat;
+    }
+
+    .outcome-bar {
+      position: absolute;
+      inset: calc(50% - 4px) auto auto 50%;
+      width: var(--bar-width);
+      height: 8px;
+      background: #373294;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .outcome-bar.is-decrease {
+      inset-inline: auto 50%;
+      background: #8c8297;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .outcome-chart strong {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .outcome-subtotal,
+    .outcome-unchanged {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      border-top: 1px solid #dedee3;
+    }
+
+    .outcome-subtotal {
+      margin-top: 10px;
+      padding-top: 13px;
+      font-weight: 650;
+    }
+
+    .outcome-unchanged {
+      justify-content: flex-start;
+      gap: 5px 16px;
+      margin-top: 13px;
+      padding-top: 12px;
+      color: #606068;
+      font-size: 13px;
+    }
+
+    .outcome-unchanged > span { white-space: nowrap; }
+
+    .woba-feature {
+      display: grid;
+      justify-items: start;
+      gap: 6px;
+      margin-top: 16px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #dedee3;
+    }
+
+    .woba-feature .metric-value {
+      font-size: clamp(35px, 5.2cqw, 52px);
+    }
+
+    .scoring-card .row {
+      padding-block: 10px;
+      gap: 12px;
+    }
+
+    .scoring-card .row strong {
+      font-size: 16px;
+      white-space: nowrap;
     }
 
     .row {
@@ -372,16 +489,6 @@
       font-size: 22px;
       letter-spacing: -0.035em;
       margin: 0;
-    }
-
-    .pill {
-      padding: 7px 10px;
-      background: #f3f1fc;
-      color: #6551ad;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
     }
 
     .comparison {
@@ -727,12 +834,6 @@
     .row strong { font-weight: 600; }
 
   
-    /* Soft neutral label for modeled results */
-    .pill {
-      background: #f1f1f3;
-      color: #777780;
-    }
-
   
     /* Expandable dashboard notes */
     .dashboard-notes {
@@ -1011,10 +1112,9 @@
     }
 
     /* Muted labels for offensive outcomes */
-    #offense .row > span,
     .detail .row > span {
-      color: #777780;
-      font-weight: 700;
+      color: #606068;
+      font-weight: 500;
     }
 
     /* Matching section subheaders */
@@ -1025,6 +1125,8 @@
       font-weight: 700;
       line-height: 1.4;
     }
+
+    .overview-comparison { font-weight: 400; }
 
     /* Align section headings with the dashboard cards */
     .field-heading,
@@ -1114,13 +1216,6 @@
     :root, body { background: #fff; }
     .card:not(.comparison) { background: #f5f5f7; }
     .detail .row { border-bottom-color: #dedee3; }
-
-    /* Plain model-estimates label */
-    .pill {
-      background: transparent;
-      padding: 0;
-      border-radius: 0;
-    }
 
     .dashboard-divider {
       height: 1px;
@@ -1500,40 +1595,28 @@
         <section class="detail">
 
           <article class="card">
-            <div class="section-head">
+            <header class="section-head">
               <div>
                 <h3>Play outcomes</h3>
-
-                <p class="subtle">
-                  Estimated change per team, per game
-                </p>
+                <p class="subtle">Estimated change per team, per game</p>
               </div>
-
-              <span class="pill">Model estimates</span>
-            </div>
-
-            <!-- Outcome rows are added by JavaScript -->
-            <div id="offense"></div>
+            </header>
+            <div class="outcome-chart" id="offense" aria-live="polite"></div>
           </article>
 
-          <article class="card">
-            <div class="section-head">
-              <div>
-                <h3>Scoring and movement</h3>
+          <article class="card scoring-card">
+            <header class="section-head">
+              <h3>Scoring and movement</h3>
+            </header>
 
-                <p class="subtle">
-                  A closer look at the selected scenario
-                </p>
-              </div>
+            <div class="woba-feature" aria-live="polite">
+              <span class="metric-title">Change in wOBA</span>
+              <strong class="metric-value" id="woba"></strong>
+              <span class="metric-foot">Weighted on-base average</span>
             </div>
 
             <div class="row">
-              <span>Change in wOBA</span>
-              <strong id="woba"></strong>
-            </div>
-
-            <div class="row">
-              <span>Runs per team / game with the rule</span>
+              <span>Runs per team per game with the rule</span>
               <strong id="season-rate"></strong>
             </div>
 
@@ -1543,7 +1626,7 @@
             </div>
 
             <div class="row">
-              <span>Change over 162 games</span>
+              <span>Run change per team over 162 games</span>
               <strong id="season"></strong>
             </div>
 
@@ -1775,6 +1858,18 @@
       observed: "Keeps the actual start if legal. Otherwise, moves it to the nearest point on the circle.",
       middle: "Starts the outfielder at the center of the permitted circle."
     };
+    const outcomeMetrics = [
+      ["Outs", "outs"],
+      ["Singles", "singles"],
+      ["Doubles", "doubles"],
+      ["Triples", "triples"]
+    ];
+    // Keep the same symmetric scale when the scenario or assumption changes.
+    const outcomeScale = Math.max(1, Math.ceil(Math.max(...data.flatMap((scenario) =>
+      Object.keys(assumptionHelp).flatMap((assumption) =>
+        outcomeMetrics.map(([, key]) => Math.abs(scenario[assumption][key]))
+      )
+    ))));
 
     // Short helper for selecting an HTML element
     const $ = (selector) => document.querySelector(selector);
@@ -1865,26 +1960,33 @@
       $("#season").textContent =
         sign(values.runs * 162, 1);
 
-      const playOutcomes = [
-        ["Outs", values.outs],
-        ["Singles", values.singles],
-        ["Doubles", values.doubles],
-        ["Triples", values.triples],
-        ["Extra-base hits (2B + 3B)", values.doubles + values.triples],
-        ["Home runs", 0],
-        ["Strikeouts", 0]
-      ];
-
-      $("#offense").innerHTML = playOutcomes
-        .map(([name, value]) => {
-          return `
-            <div class="row">
-              <span>${name}</span>
-              <strong>${sign(value)}</strong>
-            </div>
-          `;
-        })
-        .join("");
+      const outcomeRows = outcomeMetrics.map(([name, key]) => {
+        const value = values[key];
+        const width = (Math.abs(value) / outcomeScale * 50).toFixed(2);
+        return `
+          <div class="outcome-row">
+            <span>${name}</span>
+            <span class="outcome-track" aria-hidden="true">
+              <span class="outcome-bar${value < 0 ? " is-decrease" : ""}" style="--bar-width: ${width}%"></span>
+            </span>
+            <strong>${sign(value)}</strong>
+          </div>`;
+      }).join("");
+      $("#offense").innerHTML = `
+        <div class="outcome-axis" aria-hidden="true">
+          <div class="outcome-ticks">
+            <span>${sign(-outcomeScale, 1)}</span><span>0</span><span>${sign(outcomeScale, 1)}</span>
+          </div>
+        </div>
+        ${outcomeRows}
+        <div class="outcome-subtotal">
+          <span>Extra-base hits (2B + 3B)</span>
+          <strong>${sign(values.doubles + values.triples)}</strong>
+        </div>
+        <div class="outcome-unchanged">
+          <span>Home runs <strong>0.00</strong></span>
+          <span>Strikeouts <strong>0.00</strong></span>
+        </div>`;
 
       // Create the scenario-comparison table
       $("#comparison").innerHTML = data
