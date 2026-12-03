@@ -323,15 +323,6 @@
       letter-spacing: 0;
     }
 
-    @supports (background-clip: text) {
-      .metric-value {
-        width: fit-content;
-        background-image: linear-gradient(180deg, #0e0d28 10%, #29269c 92%);
-        background-clip: text;
-        color: transparent;
-      }
-    }
-
     @media (forced-colors: active) {
       .metric-value { color: CanvasText; }
     }
@@ -462,34 +453,6 @@
 
     .woba-feature .metric-value {
       font-size: clamp(35px, 5.2cqw, 52px);
-    }
-
-    .scoring-card .row {
-      padding-block: 10px;
-      gap: 12px;
-    }
-
-    .scoring-card .row strong {
-      font-size: 16px;
-      white-space: nowrap;
-    }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 17px 0;
-      border-bottom: 1px solid #ededf0;
-      font-size: 15px;
-    }
-
-    .row:last-child {
-      border: 0;
-    }
-
-    .row strong {
-      font-size: 19px;
-      letter-spacing: -0.02em;
     }
 
     .section-head {
@@ -838,14 +801,12 @@
       font-weight: 700;
     }
 
-    .row strong,
     .comparison td:not(:first-child) {
       font-family: Helvetica, Arial, sans-serif;
       font-variant-numeric: tabular-nums lining-nums;
       letter-spacing: 0;
     }
 
-    .row strong { font-weight: 600; }
 
   
   
@@ -1125,12 +1086,6 @@
       outline-offset: 3px;
     }
 
-    /* Muted labels for offensive outcomes */
-    .detail .row > span {
-      color: #606068;
-      font-weight: 500;
-    }
-
     /* Matching section subheaders */
     .field-description,
     .overview-comparison {
@@ -1215,7 +1170,125 @@
     /* Light-grey cards on a white page */
     :root, body { background: #fff; }
     .card:not(.comparison) { background: #f5f5f7; }
-    .detail .row { border-bottom-color: #dedee3; }
+
+    /* Findings */
+    .findings {
+      --findings-surface: #f6f5f3;
+      --findings-accent: #a9432d;
+      --findings-rule: #e5ded9;
+    }
+
+    .findings .card {
+      min-width: 0;
+      background: var(--findings-surface);
+      border: 1px solid #eeebe7;
+      border-radius: clamp(20px, 3cqw, 32px);
+    }
+
+    .findings .metric:nth-child(2) {
+      background: #fbf0eb;
+      border-color: #f0e0d8;
+    }
+
+    .findings .metric { gap: 10px; }
+
+    .findings .metric-title {
+      color: #45413f;
+      font-weight: 650;
+    }
+
+    .findings .metric > .metric-title::before {
+      content: "";
+      display: block;
+      width: 18px;
+      height: 4px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      background: #c78979;
+    }
+
+    .findings .metric:nth-child(2) > .metric-title::before { background: var(--findings-accent); }
+
+    .findings .metric-value {
+      color: #201d1b;
+    }
+
+    .findings .metric-value small {
+      color: var(--findings-accent);
+    }
+
+    .findings .section-head h3 { letter-spacing: -.02em; }
+    .findings .subtle, .findings .helper { color: #655c58; }
+
+    .findings .outcome-chart {
+      margin-top: 18px;
+      padding: clamp(12px, 1.8cqw, 20px);
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .findings .outcome-bar { background: #b34f37; }
+    .findings .outcome-bar.is-decrease { background: #8a7771; }
+    .findings .outcome-track { background-image: linear-gradient(#c4b4ac, #c4b4ac); }
+    .findings .outcome-subtotal, .findings .outcome-unchanged { border-color: var(--findings-rule); }
+    .findings .outcome-subtotal strong { color: var(--findings-accent); }
+
+    .findings .woba-feature {
+      margin-top: 18px;
+      padding: clamp(16px, 2.1cqw, 24px);
+      border: 0;
+      border-radius: 20px;
+      background: radial-gradient(ellipse at top right, #442a25, transparent 72%), #241d1b;
+    }
+
+    .findings .woba-feature .metric-title { color: #ffc1ae; }
+    .findings .woba-feature .metric-value { color: #fff; }
+    .findings .woba-feature .metric-foot { color: #e3d7d2; }
+
+    .scoring-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .scoring-stat {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      align-content: start;
+      gap: 6px;
+      min-width: 0;
+      padding: 12px;
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .scoring-stat > strong {
+      color: #201d1b;
+      font-size: clamp(21px, 3cqw, 29px);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .scoring-stat > span {
+      color: #645a55;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .scoring-stat:last-child {
+      grid-column: 1 / -1;
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-rows: auto;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .scoring-stat .route-meter {
+      height: 4px;
+      border-radius: 3px;
+      background: linear-gradient(to right, #b34f37 var(--route-share), #f1e9e4 var(--route-share));
+    }
 
     .dashboard-divider {
       height: 1px;
@@ -1545,104 +1618,105 @@
           </div>
         </section>
 
-        <!-- Overview heading -->
+        <section class="findings" aria-labelledby="findings">
+          <div class="overview">
+            <div>
+              <h2 id="findings">Findings</h2>
 
-        <div class="overview">
-          <div>
-            <h2>Findings</h2>
-
-            <p class="overview-comparison">Compared with actual positioning</p>
+              <p class="overview-comparison">Compared with actual positioning</p>
 
 
+            </div>
           </div>
-        </div>
 
-        <!-- Key metric cards -->
+          <!-- Key metric cards -->
 
-        <section
-          class="metrics"
-          aria-label="Key scenario results"
-          aria-live="polite"
-        >
+          <section
+            class="metrics"
+            aria-label="Key scenario results"
+            aria-live="polite"
+          >
 
-          <article class="card metric">
-            <div class="metric-title">Catch probability</div>
+            <article class="card metric">
+              <div class="metric-title">Catch probability</div>
 
-            <div class="metric-value" id="catch"></div>
+              <div class="metric-value" id="catch"></div>
 
-            <div class="metric-foot">
-              Average change on eligible batted balls
-            </div>
-          </article>
-
-          <article class="card metric">
-            <div class="metric-title">Runs per team per game</div>
-
-            <div class="metric-value" id="runs"></div>
-
-            <div class="metric-foot">
-              Estimated scoring change
-            </div>
-          </article>
-
-          <article class="card metric">
-            <div class="metric-title">Distance to the ball</div>
-
-            <div class="metric-value" id="distance"></div>
-
-            <div class="metric-foot">
-              Median change in route length
-            </div>
-          </article>
-
-        </section>
-
-        <!-- Offensive details -->
-
-        <section class="detail">
-
-          <article class="card outcomes-card">
-            <header class="section-head">
-              <div>
-                <h3>Play outcomes</h3>
-                <p class="subtle">Estimated change per team, per game</p>
+              <div class="metric-foot">
+                Average change on eligible batted balls
               </div>
-            </header>
-            <div class="outcome-chart" id="offense" aria-live="polite"></div>
-          </article>
+            </article>
 
-          <article class="card scoring-card">
-            <header class="section-head">
-              <h3>Scoring and movement</h3>
-            </header>
+            <article class="card metric">
+              <div class="metric-title">Runs per team per game</div>
 
-            <div class="woba-feature" aria-live="polite">
-              <span class="metric-title">Change in wOBA</span>
-              <strong class="metric-value" id="woba"></strong>
-              <span class="metric-foot">Weighted on-base average</span>
-            </div>
+              <div class="metric-value" id="runs"></div>
 
-            <div class="row">
-              <span>Runs per team per game with the rule</span>
-              <strong id="season-rate"></strong>
-            </div>
+              <div class="metric-foot">
+                Estimated scoring change
+              </div>
+            </article>
 
-            <div class="row">
-              <span>Routes at least 20 ft longer</span>
-              <strong id="longer-routes"></strong>
-            </div>
+            <article class="card metric">
+              <div class="metric-title">Distance to the ball</div>
 
-            <div class="row">
-              <span>Run change per team over 162 games</span>
-              <strong id="season"></strong>
-            </div>
+              <div class="metric-value" id="distance"></div>
 
-            <p class="helper">
-              The scoring estimate starts from a typical-season baseline of 4.45 runs per team per game.
-              The 162-game figure scales the rounded run change for context.
-            </p>
-          </article>
+              <div class="metric-foot">
+                Median change in route length
+              </div>
+            </article>
 
+          </section>
+
+          <!-- Offensive details -->
+
+          <section class="detail">
+
+            <article class="card outcomes-card">
+              <header class="section-head">
+                <div>
+                  <h3>Play outcomes</h3>
+                  <p class="subtle">Estimated change per team, per game</p>
+                </div>
+              </header>
+              <div class="outcome-chart" id="offense" aria-live="polite"></div>
+            </article>
+
+            <article class="card">
+              <header class="section-head">
+                <h3>Scoring and movement</h3>
+              </header>
+
+              <div class="woba-feature" aria-live="polite">
+                <span class="metric-title">Change in wOBA</span>
+                <strong class="metric-value" id="woba"></strong>
+                <span class="metric-foot">Weighted on-base average</span>
+              </div>
+
+              <div class="scoring-stats">
+                <div class="scoring-stat">
+                  <strong id="season-rate"></strong>
+                  <span>Runs per team per game with the rule</span>
+                </div>
+                <div class="scoring-stat">
+                  <strong id="longer-routes"></strong>
+                  <span>Routes at least 20 ft longer</span>
+                  <div id="route-meter" class="route-meter" aria-hidden="true"></div>
+                </div>
+                <div class="scoring-stat">
+                  <strong id="season"></strong>
+                  <span>Run change per team over 162 games</span>
+                </div>
+              </div>
+
+              <p class="helper">
+                The scoring estimate starts from a typical-season baseline of 4.45 runs per team per game.
+                The 162-game figure scales the rounded run change for context.
+              </p>
+            </article>
+
+          </section>
         </section>
 
         <!-- Scenario comparison -->
@@ -1964,6 +2038,7 @@
 
       $("#season-rate").textContent = values.season.toFixed(2);
       $("#longer-routes").textContent = values.longer + "%";
+      $("#route-meter").setAttribute("style", `--route-share: ${values.longer}%`);
       $("#season").textContent =
         sign(values.runs * 162, 1);
 
