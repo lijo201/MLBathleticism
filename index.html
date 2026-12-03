@@ -192,8 +192,9 @@
 
     @media (min-width: 960px) {
       .scenario-workspace {
+        --scenario-gap: clamp(24px, 3vw, 44px);
         grid-template-columns: minmax(0, 1fr) clamp(268px, 24vw, 328px);
-        column-gap: clamp(24px, 3vw, 44px);
+        column-gap: var(--scenario-gap);
         align-items: start;
       }
 
@@ -207,9 +208,22 @@
       }
 
       .field-heading { grid-area: 1 / 1; }
-      .scenario-results { grid-area: 2 / 1; }
+      .scenario-results { grid-area: 2 / 1; position: relative; }
+      .scenario-results::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: calc(var(--scenario-gap) / -2);
+        width: 1px;
+        background: #dedee3;
+        pointer-events: none;
+      }
       #scenarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #assumptions { display: grid; }
+    }
+
+    @media (width < 960px) {
+      .field-heading { border-top: 1px solid #dedee3; padding-top: 16px; }
     }
 
     .controls .label {
@@ -991,6 +1005,7 @@
       color: #1d1d1f;
       background: none;
       -webkit-text-fill-color: currentColor;
+      letter-spacing: normal;
     }
 
     /* Subtle, one-time reveal for dashboard cards */
@@ -1090,22 +1105,75 @@
       border: 0;
       background: #dcdce1;
     }
-    .park-picker { display: grid; gap: 7px; max-width: 24rem; margin: 16px 0 6px; }
+    .park-tabs {
+      display: flex;
+      gap: 12px;
+      margin: 18px 0;
+      border-bottom: 1px solid #dedee3;
+    }
+    .park-tab {
+      margin-bottom: -1px;
+      padding: 10px 4px 12px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: #65656d;
+      font-size: 14px;
+      font-weight: 650;
+      text-align: left;
+    }
+    .park-tab[aria-selected="true"] { color: #041e42; border-bottom-color: #041e42; }
+    .park-tab:focus-visible,
+    .park-picker select:focus-visible { outline: 2px solid #041e42; outline-offset: 2px; }
+    .park-picker { display: grid; gap: 7px; min-width: 0; margin-bottom: 6px; }
+    #park-overview-panel .park-picker { max-width: 24rem; }
     .park-picker label { font-size: 14px; font-weight: 650; }
+    .park-select-field { position: relative; display: block; min-width: 0; }
+    .park-select-field::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: 15px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      margin-top: -5px;
+      border: solid #041e42;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
     .park-picker select {
+      appearance: none;
       width: 100%;
       min-height: 44px;
-      padding: 8px 12px;
+      padding: 8px 34px 8px 12px;
       border: 1px solid #d2d2d7;
-      border-radius: 11px;
+      border-radius: 10px;
       background: #fff;
       color: #1d1d1f;
       font: inherit;
+      text-overflow: ellipsis;
     }
-    .park-picker select:focus-visible { outline: 2px solid #bd1832; outline-offset: 3px; }
+    .park-compare-pickers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 2vw, 20px);
+      margin-bottom: 12px;
+    }
+    .park-compare-pickers .helper { margin: 0; }
     .park-table th, .park-table td { white-space: normal; border-color: #dedee3; }
     .park-table tbody th { font-size: inherit; font-weight: 500; color: inherit; }
     .park-table td { font-variant-numeric: tabular-nums; }
+    .park-compare-table { table-layout: fixed; }
+    .park-compare-table thead th:first-child { width: 41%; }
+    .park-compare-table thead th { overflow-wrap: anywhere; }
+    .park-compare-table tbody .park-assumption {
+      color: #041e42;
+      font-size: 13px;
+      font-weight: 700;
+      padding-top: 20px;
+    }
+    .park-compare-table tbody th, .park-compare-table tbody td { padding-block: 12px; }
     @media (min-width: 960px) {
       #assumption-help { min-height: 3lh; }
     }
@@ -1203,7 +1271,7 @@
           <div class="options" id="scenarios" role="group" aria-labelledby="scenario-label" aria-describedby="scenario-help"></div>
 
           <p class="helper" id="scenario-help">
-            Circle distance from second base / corner angle
+            Circle distance from second base · Corner angle off straightaway center
           </p>
         </div>
 
@@ -1431,21 +1499,60 @@
             <p class="subtle">Proposed 170 ft / 35° rule · ballparks with at least 1,000 modeled balls</p>
           </div>
         </div>
-        <div class="park-picker">
-          <label for="park-select">Ballpark</label>
-          <select id="park-select" aria-describedby="park-sample"></select>
+        <div class="park-tabs" role="tablist" aria-label="Ballpark views" id="park-tabs">
+          <button class="park-tab" type="button" role="tab" id="park-overview-tab"
+            aria-selected="true" aria-controls="park-overview-panel">Park overview</button>
+          <button class="park-tab" type="button" role="tab" id="park-compare-tab"
+            aria-selected="false" aria-controls="park-compare-panel" tabindex="-1">Compare two parks</button>
         </div>
-        <p id="park-sample" class="helper" aria-live="polite"></p>
-        <table class="park-table" aria-label="Snapshot of the selected ballpark">
-          <thead>
-            <tr>
-              <th scope="col">Estimated change</th>
-              <th scope="col">Closest legal spot</th>
-              <th scope="col">Circle center</th>
-            </tr>
-          </thead>
-          <tbody id="park-results" aria-live="polite"></tbody>
-        </table>
+        <div id="park-overview-panel" role="tabpanel" aria-labelledby="park-overview-tab">
+          <div class="park-picker">
+            <label for="park-select">Ballpark</label>
+            <span class="park-select-field">
+              <select id="park-select" aria-describedby="park-sample"></select>
+            </span>
+          </div>
+          <p id="park-sample" class="helper" aria-live="polite"></p>
+          <table class="park-table" aria-label="Snapshot of the selected ballpark">
+            <thead>
+              <tr>
+                <th scope="col">Estimated change</th>
+                <th scope="col">Closest legal spot</th>
+                <th scope="col">Circle center</th>
+              </tr>
+            </thead>
+            <tbody id="park-results" aria-live="polite"></tbody>
+          </table>
+        </div>
+        <div id="park-compare-panel" role="tabpanel" aria-labelledby="park-compare-tab" hidden>
+          <div class="park-compare-pickers">
+            <div class="park-picker">
+              <label for="park-compare-first">First ballpark</label>
+              <span class="park-select-field">
+                <select id="park-compare-first" aria-describedby="park-compare-first-sample"></select>
+              </span>
+              <p id="park-compare-first-sample" class="helper"></p>
+            </div>
+            <div class="park-picker">
+              <label for="park-compare-second">Second ballpark</label>
+              <span class="park-select-field">
+                <select id="park-compare-second" aria-describedby="park-compare-second-sample"></select>
+              </span>
+              <p id="park-compare-second-sample" class="helper"></p>
+            </div>
+          </div>
+          <table class="park-table park-compare-table" aria-label="Estimated changes for both selected ballparks">
+            <thead>
+              <tr>
+                <th scope="col">Estimated change</th>
+                <th scope="col" id="park-compare-first-name"></th>
+                <th scope="col" id="park-compare-second-name"></th>
+              </tr>
+            </thead>
+            <tbody id="park-compare-best" aria-live="polite"></tbody>
+            <tbody id="park-compare-middle" aria-live="polite"></tbody>
+          </table>
+        </div>
       </section>
 
       <!-- Expandable interpretation note -->
@@ -1678,23 +1785,50 @@
         .join("");
     }
 
+    const parkMetrics = [
+      ["Runs per team / game", "runs", 2],
+      ["Extra-base hits per team / game", "xbh", 2],
+      ["wOBA", "woba", 3]
+    ];
+
+    function parkSample(park) {
+      return park.plays.toLocaleString("en-US") + " modeled batted balls";
+    }
+
     function renderPark() {
       const park = parks[Number($("#park-select").value)];
-      $("#park-sample").textContent =
-        park.plays.toLocaleString("en-US") + " modeled batted balls";
-
-      const metrics = [
-        ["Runs per team / game", "runs", 2],
-        ["Extra-base hits per team / game", "xbh", 2],
-        ["wOBA", "woba", 3]
-      ];
-      $("#park-results").innerHTML = metrics.map(([heading, key, decimals]) => `
+      $("#park-sample").textContent = parkSample(park);
+      $("#park-results").innerHTML = parkMetrics.map(([heading, key, decimals]) => `
         <tr>
           <th scope="row">${heading}</th>
           <td>${sign(park.best[key], decimals)}</td>
           <td>${sign(park.middle[key], decimals)}</td>
         </tr>
       `).join("");
+    }
+
+    function renderParkComparison() {
+      const selectedParks = compareParkSelects.map(select => parks[Number(select.value)]);
+      compareParkSelects.forEach((select, index) => {
+        const park = selectedParks[index];
+        const otherValue = compareParkSelects[1 - index].value;
+        $(`#${select.id}-name`).textContent = park.name;
+        $(`#${select.id}-sample`).textContent = parkSample(park);
+        for (const option of select.options) {
+          option.disabled = option.value === otherValue;
+        }
+      });
+
+      for (const [assumption, heading] of [["best", "Closest legal spot"], ["middle", "Circle center"]]) {
+        $(`#park-compare-${assumption}`).innerHTML =
+          `<tr><th class="park-assumption" scope="rowgroup" colspan="3">${heading}</th></tr>` +
+          parkMetrics.map(([label, key, decimals]) => `
+            <tr>
+              <th scope="row">${label}</th>
+              ${selectedParks.map(park => `<td>${sign(park[assumption][key], decimals)}</td>`).join("")}
+            </tr>
+          `).join("");
+      }
     }
 
     // -----------------------------------------
@@ -1725,9 +1859,45 @@
     });
 
     const parkSelect = $("#park-select");
-    parkSelect.replaceChildren(...parks.map((park, index) => new Option(park.name, index)));
+    const compareParkSelects = [$("#park-compare-first"), $("#park-compare-second")];
+    const parkOptions = parks.map((park, index) => ({ name: park.name, index }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    for (const select of [parkSelect, ...compareParkSelects]) {
+      select.replaceChildren(...parkOptions.map(({ name, index }) => new Option(name, index)));
+      select.value = "0";
+    }
+    compareParkSelects[1].value = String(parks.length - 1);
     parkSelect.addEventListener("change", renderPark);
+    compareParkSelects.forEach(select => select.addEventListener("change", renderParkComparison));
     renderPark();
+    renderParkComparison();
+
+    const parkTabs = Array.from($("#park-tabs").querySelectorAll('[role="tab"]'));
+    function selectParkTab(index) {
+      parkTabs.forEach((tab, tabIndex) => {
+        const active = tabIndex === index;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        $(`#${tab.getAttribute("aria-controls")}`).hidden = !active;
+      });
+    }
+    parkTabs.forEach((tab, index) => tab.addEventListener("click", () => selectParkTab(index)));
+    $("#park-tabs").addEventListener("keydown", event => {
+      let nextIndex;
+      if (event.key === "Home") {
+        nextIndex = 0;
+      } else if (event.key === "End") {
+        nextIndex = parkTabs.length - 1;
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        nextIndex = (parkTabs.indexOf(event.target) + direction + parkTabs.length) % parkTabs.length;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      selectParkTab(nextIndex);
+      parkTabs[nextIndex].focus();
+    });
 
     $("#roster-note").textContent =
       `Under the proposed rule at the closest legal spot, ${roster.share}% of measured routes were at least 20 ft longer. ` +
