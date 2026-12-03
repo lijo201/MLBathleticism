@@ -550,7 +550,7 @@
       scroll-margin-top: 80px;
     }
 
-    /* Full-screen opening image */
+    /* Full-screen opening video with a still fallback */
     html { scroll-behavior: smooth; }
     .wrap { padding-top: 0; }
     .hero {
@@ -574,8 +574,46 @@
       position: absolute;
       inset: 0;
       z-index: -1;
+      pointer-events: none;
       background: linear-gradient(to bottom, rgba(0,0,0,.04) 20%, rgba(0,0,0,.30) 48%, rgba(0,0,0,.78) 100%);
     }
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      container-type: size;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 350ms ease;
+    }
+    .hero-media.is-visible { opacity: 1; pointer-events: auto; }
+    .hero-media iframe {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 100%;
+      height: 100%;
+      width: max(100%, 177.778cqh);
+      height: max(100%, 56.25cqw);
+      transform: translate(-50%, -50%);
+      border: 0;
+    }
+    .hero-video-toggle {
+      position: absolute;
+      right: clamp(12px, 2.25vw, 32px);
+      bottom: 12px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 999px;
+      background: rgba(0,0,0,.55);
+      color: #fff;
+      font-size: 12px;
+    }
+    .hero-video-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .hero-content { max-width: 800px; display: flex; flex-direction: column; align-items: center; }
     .hero h1 { letter-spacing: -0.015em; font-weight: 700; color: #fff; font-size: clamp(42px, 5.3vw, 76px); line-height: 1.03; text-shadow: 0 2px 22px rgba(0,0,0,.2); margin: 0 0 20px; }
     .hero .intro { color: rgba(255,255,255,.92); max-width: 660px; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.5; }
@@ -588,7 +626,11 @@
     @keyframes stem-length { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(2); } }
     @keyframes arrow-extend { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(14px); } }
     @media (max-width: 850px) { .wrap { padding-top: 0; } .hero { align-items: center; padding-bottom: 52px; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .scroll-cue .arrow-stem, .scroll-cue .arrow-head { animation: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .scroll-cue .arrow-stem, .scroll-cue .arrow-head { animation: none; }
+      .hero-media { transition: none; }
+    }
 
   
     /* Outfield positioning illustration */
@@ -1283,6 +1325,9 @@
     <!-- Introduction -->
 
     <section class="hero" aria-label="Athleticism Lab introduction">
+      <div class="hero-media" id="hero-media">
+        <div id="hero-player"></div>
+      </div>
       <div class="hero-content">
         <h1>Compare Scenarios</h1>
         <p class="intro">Explore how outfield positioning rules could change catchability, offensive outcomes, and defensive movement.</p>
@@ -1294,6 +1339,7 @@
           </svg>
         </a>
       </div>
+      <button class="hero-video-toggle" type="button" id="hero-video-toggle" hidden>Play video</button>
     </section>
 
     <!-- Dashboard controls -->
@@ -1969,6 +2015,107 @@
     }
 
     render();
+  </script>
+  <script>
+    (() => {
+      const media = document.getElementById("hero-media");
+      const toggle = document.getElementById("hero-video-toggle");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const clip = { videoId: "4ax2w_YJLqM", startSeconds: 82, endSeconds: 117 };
+      let wantsPlayback = !reducedMotion.matches;
+      let inView = true;
+      let loadingPlayer = false;
+      let player;
+      let clipLoaded = false;
+
+      function syncPlayback() {
+        toggle.textContent = wantsPlayback ? "Pause video" : "Play video";
+        if (!player) return;
+
+        if (!wantsPlayback || !inView || document.hidden) {
+          player.pauseVideo();
+        } else if (clipLoaded) {
+          player.playVideo();
+        } else {
+          clipLoaded = true;
+          player.loadVideoById(clip);
+        }
+      }
+
+      function useStillImage() {
+        toggle.hidden = true;
+        media.classList.remove("is-visible");
+        player?.destroy();
+        player = undefined;
+      }
+
+      function loadPlayer() {
+        if (loadingPlayer) return;
+        loadingPlayer = true;
+        window.onYouTubeIframeAPIReady = () => {
+          new YT.Player("hero-player", {
+            videoId: clip.videoId,
+            playerVars: {
+              controls: 0,
+              playsinline: 1,
+              rel: 0,
+              origin: window.location.origin,
+              start: clip.startSeconds,
+              end: clip.endSeconds
+            },
+            events: {
+              onReady({ target }) {
+                player = target;
+                player.getIframe().title = "World Series highlights";
+                player.getIframe().tabIndex = -1;
+                player.mute();
+                syncPlayback();
+              },
+              onStateChange({ data }) {
+                if (data === YT.PlayerState.PLAYING) {
+                  media.classList.add("is-visible");
+                } else if (data === YT.PlayerState.ENDED) {
+                  clipLoaded = false;
+                  syncPlayback();
+                }
+              },
+              onAutoplayBlocked() {
+                wantsPlayback = false;
+                syncPlayback();
+              },
+              onError: useStillImage
+            }
+          });
+        };
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        script.onerror = useStillImage;
+        document.head.append(script);
+      }
+
+      toggle.addEventListener("click", () => {
+        wantsPlayback = !wantsPlayback;
+        if (wantsPlayback) loadPlayer();
+        syncPlayback();
+      });
+      reducedMotion.addEventListener("change", (event) => {
+        if (event.matches) {
+          wantsPlayback = false;
+          syncPlayback();
+        }
+      });
+      document.addEventListener("visibilitychange", syncPlayback);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting;
+          syncPlayback();
+        }).observe(media);
+      }
+
+      toggle.hidden = false;
+      if (wantsPlayback) loadPlayer();
+      syncPlayback();
+    })();
   </script>
 </body>
 </html>
