@@ -169,7 +169,7 @@
 
     .controls {
       display: grid;
-      gap: 20px;
+      gap: 24px;
     }
 
     @media (600px <= width < 960px) {
@@ -178,30 +178,35 @@
 
     @media (min-width: 960px) {
       .scenario-workspace {
-        grid-template-columns: minmax(0, 1fr) clamp(244px, 23vw, 308px);
-        gap: clamp(24px, 3vw, 44px);
+        grid-template-columns: minmax(0, 1fr) clamp(268px, 24vw, 328px);
+        column-gap: clamp(24px, 3vw, 44px);
         align-items: start;
       }
 
       .controls {
-        grid-area: 1 / 2;
+        grid-area: 2 / 2;
         position: sticky;
         top: 88px;
         max-height: calc(100dvh - 108px);
         overflow-y: auto;
-        padding: 24px;
+        padding: 28px 26px;
       }
 
-      .scenario-results { grid-area: 1 / 1; }
+      .field-heading { grid-area: 1 / 1; }
+      .scenario-results { grid-area: 2 / 1; }
       #scenarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #assumptions { display: grid; }
     }
 
-    .label {
-      font-size: 13px;
+    .controls .label {
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
       color: #1d1d1f;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #dcdce1;
     }
 
     .options {
@@ -223,12 +228,6 @@
 
     .opt:hover {
       border-color: #9585dc;
-    }
-
-    .opt[aria-pressed="true"] {
-      background: #1d1d1f;
-      color: white;
-      border-color: #1d1d1f;
     }
 
     .helper {
@@ -649,7 +648,7 @@
 
   
     /* Outfield positioning illustration */
-    .field-card { margin-top: 18px; overflow: hidden; }
+    .field-card { overflow: hidden; }
     .field-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
     .field-heading h2 { margin: 8px 0; font-size: clamp(24px, 2.6vw, 32px); }
     .field-kicker { color: #7160bd; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
@@ -937,6 +936,9 @@
 
   
     /* Simple, rounded scenario controls */
+    #scenarios { --selection-color: #bf0d3e; }
+    #assumptions { --selection-color: #041e42; }
+
     #scenario-controls .opt {
       border-radius: 999px;
       min-height: 40px;
@@ -944,6 +946,11 @@
       font-weight: 600;
       text-align: center;
       transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    #scenario-controls .opt[aria-pressed="true"] {
+      background: var(--selection-color);
+      border-color: var(--selection-color);
+      color: #fff;
     }
     #scenario-controls .opt:not([aria-pressed="true"]) {
       background: rgba(0, 0, 0, .035);
@@ -953,7 +960,7 @@
       background: rgba(0, 0, 0, .08);
     }
     #scenario-controls .opt:focus-visible {
-      outline: 2px solid #bd1832;
+      outline: 2px solid var(--selection-color);
       outline-offset: 3px;
     }
 
@@ -982,8 +989,6 @@
       line-height: 1.4;
     }
 
-    /* Give the field heading its own space above the card */
-    .field-heading { margin: 0 0 24px; }
     .field-card .field-visual { margin-top: 0; }
 
     /* Align section headings with the dashboard cards */
@@ -1092,7 +1097,13 @@
       border-radius: 0;
     }
 
-    .park-card, .history-card { margin-top: 16px; }
+    .dashboard-divider {
+      height: 1px;
+      margin: clamp(36px, 5vw, 64px) 0 clamp(32px, 4vw, 48px);
+      border: 0;
+      background: #dcdce1;
+    }
+    .history-card { margin-top: 16px; }
     .park-picker { display: grid; gap: 7px; max-width: 24rem; margin: 16px 0 6px; }
     .park-picker label { font-size: 14px; font-weight: 650; }
     .park-picker select {
@@ -1208,7 +1219,7 @@
       <aside class="card controls" id="scenario-controls" aria-label="Dashboard controls">
 
         <div>
-          <div class="label" id="scenario-label">Positioning scenario</div>
+          <h3 class="label" id="scenario-label">Positioning scenario</h3>
 
           <!-- Scenario buttons are added by JavaScript -->
           <div class="options" id="scenarios" role="group" aria-labelledby="scenario-label" aria-describedby="scenario-help"></div>
@@ -1219,7 +1230,7 @@
         </div>
 
         <div>
-          <div class="label" id="assumption-label">Starting position assumption</div>
+          <h3 class="label" id="assumption-label">Starting position assumption</h3>
 
           <div class="options" id="assumptions" role="group" aria-labelledby="assumption-label" aria-describedby="assumption-help">
             <button
@@ -1255,15 +1266,15 @@
 
       </aside>
 
+      <div class="field-heading">
+        <div>
+          <h2 id="field-title">Outfielder Positioning</h2>
+          <p class="field-description">See how the selected rule places the three allowed outfield zones.</p>
+        </div>
+      </div>
+
       <div class="scenario-results">
         <!-- Positioning diagram: circles are drawn to the same scale as the bases -->
-        <div class="field-heading">
-          <div>
-            <h2 id="field-title">Outfielder Positioning</h2>
-            <p class="field-description">See how the selected rule places the three allowed outfield zones.</p>
-          </div>
-        </div>
-
         <section class="card field-card" aria-labelledby="field-title">
           <div class="field-visual">
             <svg id="field-diagram" viewBox="0 0 720 510" role="img" aria-labelledby="field-svg-title field-svg-desc">
@@ -1434,6 +1445,7 @@
     </section>
 
     <div class="wrap">
+      <hr class="dashboard-divider">
       <section class="card park-card" aria-labelledby="park-heading">
         <div class="section-head">
           <div>
