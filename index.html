@@ -450,45 +450,36 @@
 
     .outcome-unchanged > span { white-space: nowrap; }
 
-    .woba-feature {
+    .scoring-stats {
       display: grid;
-      justify-items: start;
-      gap: 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
       margin-top: 16px;
-      padding-bottom: 15px;
-      border-bottom: 1px solid #dedee3;
     }
 
-    .woba-feature .metric-value {
-      font-size: clamp(35px, 5.2cqw, 52px);
-    }
-
-    .scoring-card .row {
-      padding-block: 10px;
-      gap: 12px;
-    }
-
-    .scoring-card .row strong {
-      font-size: 16px;
-      white-space: nowrap;
-    }
-
-    .row {
+    .scoring-stat {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 17px 0;
-      border-bottom: 1px solid #ededf0;
-      font-size: 15px;
+      container-type: inline-size;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      padding: clamp(12px, 1.8cqw, 20px);
+      border-radius: 16px;
+      background: #fff;
     }
 
-    .row:last-child {
-      border: 0;
+    .scoring-stat .metric-title {
+      font-size: 13px;
+      line-height: 1.35;
     }
 
-    .row strong {
-      font-size: 19px;
+    .scoring-stat > strong {
+      margin-top: auto;
+      font-size: clamp(19px, calc(8px + 16cqw), 35px);
+      font-variant-numeric: tabular-nums lining-nums;
       letter-spacing: -0.02em;
+      line-height: 1.1;
     }
 
     .section-head {
@@ -837,14 +828,12 @@
       font-weight: 700;
     }
 
-    .row strong,
     .comparison td:not(:first-child) {
       font-family: Helvetica, Arial, sans-serif;
       font-variant-numeric: tabular-nums lining-nums;
       letter-spacing: 0;
     }
 
-    .row strong { font-weight: 600; }
 
   
   
@@ -1124,12 +1113,6 @@
       outline-offset: 3px;
     }
 
-    /* Muted labels for offensive outcomes */
-    .detail .row > span {
-      color: #606068;
-      font-weight: 500;
-    }
-
     /* Matching section subheaders */
     .field-description,
     .overview-comparison {
@@ -1214,7 +1197,6 @@
     /* Light-grey cards on a white page */
     :root, body { background: #fff; }
     .card:not(.comparison) { background: #f5f5f7; }
-    .detail .row { border-bottom-color: #dedee3; }
 
     .dashboard-divider {
       height: 1px;
@@ -1610,36 +1592,29 @@
             <div class="outcome-chart" id="offense" aria-live="polite"></div>
           </article>
 
-          <article class="card scoring-card">
+          <article class="card">
             <header class="section-head">
               <h3>Scoring and movement</h3>
             </header>
 
-            <div class="woba-feature" aria-live="polite">
-              <span class="metric-title">Change in wOBA</span>
-              <strong class="metric-value" id="woba"></strong>
-              <span class="metric-foot">Weighted on-base average</span>
+            <div class="scoring-stats" aria-live="polite">
+              <div class="scoring-stat">
+                <span class="metric-title">Change in wOBA</span>
+                <strong class="metric-value" id="woba"></strong>
+              </div>
+              <div class="scoring-stat">
+                <span class="metric-title">Runs per team per game with the rule</span>
+                <strong id="season-rate"></strong>
+              </div>
+              <div class="scoring-stat">
+                <span class="metric-title">Routes at least 20 ft longer</span>
+                <strong id="longer-routes"></strong>
+              </div>
+              <div class="scoring-stat">
+                <span class="metric-title">Run change per team over 162 games</span>
+                <strong id="season"></strong>
+              </div>
             </div>
-
-            <div class="row">
-              <span>Runs per team per game with the rule</span>
-              <strong id="season-rate"></strong>
-            </div>
-
-            <div class="row">
-              <span>Routes at least 20 ft longer</span>
-              <strong id="longer-routes"></strong>
-            </div>
-
-            <div class="row">
-              <span>Run change per team over 162 games</span>
-              <strong id="season"></strong>
-            </div>
-
-            <p class="helper">
-              The scoring estimate starts from a typical-season baseline of 4.45 runs per team per game.
-              The 162-game figure scales the rounded run change for context.
-            </p>
           </article>
 
         </section>
@@ -1762,6 +1737,7 @@
               <p>Median hang time is 4.0 seconds across all rules. A shorter median route can coexist with longer routes on deep balls. The model holds the pitch and swing fixed, so modeled home-run and strikeout changes are zero.</p>
               <p id="roster-note"></p>
               <p>The run estimates use scoring through the third out. Final-play runs are missing when the last half-inning has no following half-inning.</p>
+              <p>The scoring estimate starts from a typical-season baseline of 4.45 runs per team per game. The 162-game figure scales the rounded run change for context.</p>
             </div>
           </div>
         </section>
