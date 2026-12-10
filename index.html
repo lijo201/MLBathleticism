@@ -1415,13 +1415,17 @@
       }
 
       #scenario-controls.is-floating {
-        background: rgba(38, 39, 43, .88);
-        box-shadow: 0 6px 20px rgba(20, 20, 23, .15);
-        --control-track: rgba(255, 255, 255, .10);
-        --control-text: #f1f1f3;
-        --control-selection: #e4e4e7;
-        -webkit-backdrop-filter: blur(20px) saturate(140%);
-        backdrop-filter: blur(20px) saturate(140%);
+        background: rgba(250, 250, 252, .96);
+        box-shadow: 0 5px 20px rgba(29, 29, 31, .09), 0 1px 3px rgba(29, 29, 31, .04);
+        --control-track: rgba(29, 29, 31, .055);
+      }
+
+      @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        #scenario-controls.is-floating {
+          background: rgba(250, 250, 252, .66);
+          -webkit-backdrop-filter: blur(24px) saturate(135%);
+          backdrop-filter: blur(24px) saturate(135%);
+        }
       }
 
       #scenario-controls .label,
