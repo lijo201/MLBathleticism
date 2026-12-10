@@ -1405,17 +1405,16 @@
         gap: 4px;
         padding: 6px;
         border: 0;
-        border-radius: 14px;
+        border-radius: 34px;
         background: transparent;
         box-shadow: none;
         --control-track: #ededf0;
         --control-text: #515158;
         --control-selection: #fff;
-        transition: background-color 220ms ease, border-radius 220ms ease, box-shadow 220ms ease;
+        transition: background-color 220ms ease, box-shadow 220ms ease;
       }
 
       #scenario-controls.is-floating {
-        border-radius: 18px;
         background: rgba(38, 39, 43, .88);
         box-shadow: 0 6px 20px rgba(20, 20, 23, .15);
         --control-track: rgba(255, 255, 255, .10);
@@ -1440,15 +1439,35 @@
 
       #scenarios,
       #assumptions {
+        position: relative;
         display: grid;
         gap: 0;
-        border-radius: 11px;
+        grid-template-columns: repeat(var(--segments), minmax(0, 1fr));
+        border-radius: 999px;
         background: var(--control-track);
+        touch-action: pan-y pinch-zoom;
+        -webkit-user-select: none;
+        user-select: none;
         transition: background-color 220ms ease;
       }
 
-      #scenarios { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      #assumptions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #scenarios { --segments: 4; }
+      #assumptions { --segments: 3; }
+
+      #scenarios::before,
+      #assumptions::before {
+        content: "";
+        position: absolute;
+        inset-block: 4px;
+        left: 3px;
+        width: calc(100% / var(--segments) - 6px);
+        border-radius: 999px;
+        background: var(--control-selection);
+        box-shadow: 0 1px 3px rgba(29, 29, 31, .13);
+        pointer-events: none;
+        transform: translateX(calc(var(--active-index, 0) * (100% + 6px)));
+        transition: transform 210ms cubic-bezier(.25, .8, .25, 1), background-color 220ms ease;
+      }
 
       #scenario-controls .opt[aria-pressed],
       #scenario-controls .opt[aria-pressed]:hover {
@@ -1458,7 +1477,7 @@
         min-height: 44px;
         padding: 4px;
         border: 0;
-        border-radius: 11px;
+        border-radius: 999px;
         background: transparent;
         color: var(--control-text);
         font-size: 12px;
@@ -1471,17 +1490,6 @@
       #scenario-controls .opt[aria-pressed="true"]:hover {
         color: #1d1d1f;
         font-weight: 650;
-      }
-
-      #scenario-controls .opt[aria-pressed="true"]::before {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        inset: 4px 3px;
-        border-radius: 8px;
-        background: var(--control-selection);
-        box-shadow: 0 1px 3px rgba(29, 29, 31, .13);
-        transition: background-color 220ms ease;
       }
 
       #scenario-controls .opt:focus-visible {
@@ -1501,8 +1509,9 @@
       #scenario-controls,
       #scenarios,
       #assumptions,
-      #scenario-controls .opt[aria-pressed],
-      #scenario-controls .opt[aria-pressed="true"]::before { transition: none; }
+      #scenarios::before,
+      #assumptions::before,
+      #scenario-controls .opt[aria-pressed] { transition: none; }
     }
   </style>
 </head>
@@ -2060,17 +2069,21 @@
       }).join("");
     }
 
+    function setPressedOption(group, key, value) {
+      group.querySelectorAll("button").forEach((button, index) => {
+        const pressed = button.dataset[key] === value;
+        button.setAttribute("aria-pressed", String(pressed));
+        if (pressed) group.style.setProperty("--active-index", index);
+      });
+    }
+
     function render() {
       const selected = data.find((item) => item.id === current);
       const values = selected[mode];
       renderField(current);
 
-      document.querySelectorAll("#scenarios button").forEach((button) => {
-        button.setAttribute("aria-pressed", String(button.dataset.id === current));
-      });
-      document.querySelectorAll("#assumptions button").forEach((button) => {
-        button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
-      });
+      setPressedOption($("#scenarios"), "id", current);
+      setPressedOption($("#assumptions"), "mode", mode);
 
       $("#assumption-help").textContent = assumptionHelp[mode];
       $("#field-assumption-help").textContent = assumptionHelp[mode];
@@ -2205,24 +2218,75 @@
       <button type="button" class="opt" data-id="${id}">${label(id)}</button>
     `).join("");
 
-    $("#scenarios").addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-id]");
+    const mobileOptions = window.matchMedia("(width < 760px)");
 
-      if (button) {
-        current = button.dataset.id;
-        render();
+    function bindSegmentedOptions(group, key, select) {
+      const buttons = [...group.querySelectorAll("button")];
+      let pointer = null;
+      let suppressClick = false;
+
+      function selectButton(button) {
+        if (button && button.getAttribute("aria-pressed") !== "true") {
+          select(button.dataset[key]);
+          render();
+        }
       }
-    });
 
-    // Change the starting-position assumption
-    $("#assumptions").addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-mode]");
-
-      if (button) {
-        mode = button.dataset.mode;
-        render();
+      function slideTo(clientX) {
+        const { left, width } = group.getBoundingClientRect();
+        const index = Math.floor((clientX - left) / width * buttons.length);
+        selectButton(buttons[Math.max(0, Math.min(index, buttons.length - 1))]);
       }
-    });
+
+      group.addEventListener("click", (event) => {
+        if (!suppressClick || event.detail === 0) {
+          selectButton(event.target.closest("button"));
+        }
+      });
+
+      group.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        suppressClick = false;
+        if (mobileOptions.matches) {
+          pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
+        }
+      });
+
+      group.addEventListener("pointermove", (event) => {
+        if (pointer?.id !== event.pointerId) return;
+        if (!pointer.dragging) {
+          const dx = Math.abs(event.clientX - pointer.x);
+          const dy = Math.abs(event.clientY - pointer.y);
+          if (dy > 6 && dy > dx) {
+            pointer = null;
+            return;
+          }
+          if (dx <= 6 || dx <= dy) return;
+
+          pointer.dragging = true;
+          suppressClick = true;
+          group.setPointerCapture(event.pointerId);
+        }
+        slideTo(event.clientX);
+      });
+
+      group.addEventListener("pointerup", (event) => {
+        if (pointer?.id !== event.pointerId) return;
+        if (pointer.dragging) slideTo(event.clientX);
+        pointer = null;
+      });
+
+      group.addEventListener("pointercancel", (event) => {
+        if (pointer?.id === event.pointerId) pointer = null;
+      });
+
+      group.addEventListener("pointerleave", (event) => {
+        if (pointer?.id === event.pointerId && !pointer.dragging) pointer = null;
+      });
+    }
+
+    bindSegmentedOptions($("#scenarios"), "id", (value) => { current = value; });
+    bindSegmentedOptions($("#assumptions"), "mode", (value) => { mode = value; });
 
     const parkSelect = $("#park-select");
     const compareParkSelects = [$("#park-compare-first"), $("#park-compare-second")];
