@@ -1551,7 +1551,7 @@
               <span><i class="legend-dot" aria-hidden="true"></i> Circle center</span>
               <span><i class="legend-ring" aria-hidden="true"></i> Permitted starting area</span>
             </div>
-            <p class="field-note">Depth is measured from second base and angles are measured off straightaway center. The 5 ft circles mark the allowed zones in left and right field. The center-field circle has a 12 ft radius. The field outline is schematic.</p>
+            <p class="field-note">Each circle center is the specified distance from second base. Corner angles are measured at home plate from the line to straightaway center. The 5 ft circles mark the allowed zones in left and right field. The center-field circle has a 12 ft radius. The field outline is schematic.</p>
           </div>
         </section>
 
@@ -1761,7 +1761,7 @@
           </button>
           <div class="interpret-content" id="interpret-content" aria-hidden="true">
             <div class="interpret-inner">
-              <p>Circle distance from second base · Corner angle off straightaway center.</p>
+              <p>Circle distances are measured from second base. Corner angles are measured at home plate from the line to straightaway center.</p>
               <p>The catch model compares each legal start with where the outfielder actually stood across 772,176 eligible batted balls. The run model uses the base-out state and the mix of uncaught hits at similar landing distances. wOBA is weighted on-base average, and +0.005 is five wOBA points.</p>
               <p>The closest legal spot uses the landing location after contact and gives the model’s low-end run estimate. Circle center gives the high-end estimate. The observed spot moves the player only as far as the rule requires, so it can fall outside that range.</p>
               <p>Median hang time is 4.0 seconds across all rules. A shorter median route can coexist with longer routes on deep balls. The model holds the pitch and swing fixed, so modeled home-run and strikeout changes are zero.</p>
@@ -1909,7 +1909,7 @@
     // -----------------------------------------
 
     // Draw regulation 90-foot base paths and scenario circles on a shared scale.
-    // Scenario distance is measured from second base; corner angle is off center.
+    // Pad distance is measured from second base, while the corner bearing starts at home.
     function renderField(scenario) {
       const [distance, angle] = scenario.split("/").map(Number);
       const scale = 1.15;
@@ -1917,17 +1917,24 @@
       const homeY = 485;
       const secondBaseY = 90 * Math.SQRT2;
       const theta = angle * Math.PI / 180;
+      const sinTheta = Math.sin(theta);
+      const cosTheta = Math.cos(theta);
+      // Take the outfield intersection of the ray from home and the circle around second base.
+      const rayOffset = secondBaseY * sinTheta;
+      const cornerDistanceFromHome = secondBaseY * cosTheta + Math.sqrt(distance ** 2 - rayOffset ** 2);
+      const cornerX = cornerDistanceFromHome * sinTheta;
+      const cornerY = cornerDistanceFromHome * cosTheta;
       const positions = [
-        { name: "LF", x: -distance * Math.sin(theta), y: secondBaseY + distance * Math.cos(theta), radius: 5 },
+        { name: "LF", x: -cornerX, y: cornerY, radius: 5 },
         { name: "CF", x: 0, y: secondBaseY + distance, radius: 12 },
-        { name: "RF", x: distance * Math.sin(theta), y: secondBaseY + distance * Math.cos(theta), radius: 5 }
+        { name: "RF", x: cornerX, y: cornerY, radius: 5 }
       ];
 
       
       $("#field-svg-desc").textContent =
         label(scenario) + ": dots show the centers of allowed outfielder zones. " +
         "Corner circles have a 5-foot radius and the center-field circle has a 12-foot radius. " +
-        "Distances and angles are measured from second base; the field outline is schematic.";
+        "Distances are measured from second base, and corner angles are measured from home plate. The field outline is schematic.";
       $("#outfield-positions").innerHTML = positions.map((position) => {
         const x = homeX + position.x * scale;
         const y = homeY - position.y * scale;
